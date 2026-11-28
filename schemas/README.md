@@ -747,6 +747,7 @@ Channel workflow schemas: `channel-conversation-policy.v3`, its readback, `chann
 Channel Manager v10 adds `channel-manager-conversations.v1`, conversation page/detail, activity-page and bindings-page schemas. See the [conversation contract](../.agents/docs/channel-runtime/manager-v10-conversations.md).
 
 Channel task model configuration: `channel-task-config.v1.schema.json`; see [task settings v1](../.agents/docs/channel-runtime/task-settings-v1.md).
+The successor `channel-task-config.v2.schema.json` adds runtime selection; see [task settings v2](../.agents/docs/channel-runtime/task-settings-v2.md).
 
 Channel Provider continuation requests and results use `channel-provider-continuation-request.v1.schema.json` and `channel-provider-continuation-result.v1.schema.json`; see [Provider continuation v1](../.agents/docs/channel-runtime/provider-continuation-v1.md).
 
