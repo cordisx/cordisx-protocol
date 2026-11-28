@@ -16,6 +16,7 @@ export interface ChannelTaskPermissionV2 extends Omit<ChannelTaskPermissionV1, '
   readonly projectIds?: readonly string[]
 }
 export interface ChannelTaskConfigV2 {
+  readonly externalRuntimePermissions?: 'runtime-managed'
   readonly defaults: ChannelTaskSettingsV2
   readonly scopes: readonly ChannelTaskDefaultV2[]
   readonly permissions: readonly ChannelTaskPermissionV2[]

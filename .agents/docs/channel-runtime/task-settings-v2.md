@@ -6,6 +6,16 @@ selection, fast mode, and local project identity. The serialized shape is
 are `codex`, `claude-code`, `agy`, and `dsh`. An omitted runtime inherits the
 matching less-specific default, or `codex` when no runtime is specified.
 
+The optional profile-level `externalRuntimePermissions: "runtime-managed"`
+records a local profile configuration choice to use an external runtime's own
+permissions. An absent value does not grant that choice. The Host must expose
+changes through its local profile-management surface, not a session-scoped
+task-setting request. A process with that local authority, including a runtime
+under the same system account, may also be able to change the choice. Stronger
+isolation requires a separate system security boundary. This choice does not
+claim equivalence to the Codex sandbox or reviewer; the Host must explain the
+difference and recheck the choice before dispatching each external turn.
+
 A more-specific runtime change clears inherited provider, model, effort, fast,
 and project values before applying that scope's explicit settings. Equal-rank
 conflicts are unavailable. A catalog and any selected provider/model are
