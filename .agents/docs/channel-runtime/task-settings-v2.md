@@ -3,8 +3,12 @@
 `channel-task-settings/v2` extends [v1](task-settings-v1.md) with runtime
 selection, fast mode, and local project identity. The serialized shape is
 `channel-task-config.v2.schema.json`; v1 remains unchanged. Runtime identifiers
-are `codex`, `claude-code`, `agy`, and `dsh`. An omitted runtime inherits the
-matching less-specific default, or `codex` when no runtime is specified.
+are `codex`, `claude-code`, `agy`, and `dsh`. A Host may provide a
+less-specific global runtime default. Explicit Channel runtime defaults take
+precedence; new bindings without a matching Channel runtime default inherit the
+Host default, or use `codex` if neither is specified. Existing native sessions
+retain their original runtime. Older Hosts may ignore a Host-specific global
+default.
 
 The optional profile-level `externalRuntimePermissions: "runtime-managed"`
 records a local profile configuration choice to use an external runtime's own
