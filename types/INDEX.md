@@ -85,7 +85,7 @@ not require a Host shell service; see the topic's ownership statement.
 | `manager-content-navigation/v4`    | [manager-content-navigation.v4.d.ts](manager-content-navigation.v4.d.ts)       | [Specification](../.agents/docs/manager-content-navigation/v4.md)                                                                                     |
 | `manager-content-navigation/v5`    | [manager-content-navigation.v5.d.ts](manager-content-navigation.v5.d.ts)       | [Specification](../.agents/docs/manager-content-navigation/v5.md)                                                                                     |
 | `transient-canvas/v1`              | [transient-canvas.v1.d.ts](transient-canvas.v1.d.ts)                           | [Specification](../.agents/docs/transient-canvas/README.md)                                                                                           |
-| `managed-service/v1`               | [managed-service.v1.d.ts](managed-service.v1.d.ts)                             | Renderer-safe managed-service auth/readiness/health projection, explicit-gesture login, subscription disposal, and CLIProxyAPI upstream catalog (v1). |
+| `managed-service/v1`               | [managed-service.v1.d.ts](managed-service.v1.d.ts)                             | Renderer-safe managed-service auth, health, login, subscriptions, and CLIProxyAPI upstream catalog and independent read-only account projection (v1). |
 | `visuals/v1`                       | [visuals.v1.d.ts](visuals.v1.d.ts)                                             | [Owner-local providers and immutable data/theme projection](../.agents/docs/visuals/README.md)                                                        |
 | `raster-image/v1`                  | [raster-image.v1.d.ts](raster-image.v1.d.ts)                                   | [Bounded PNG snapshot after product-specific composition](../.agents/docs/raster-image/README.md)                                                     |
 | `brand-icon/v1`                    | [brand-icon.v1.d.ts](brand-icon.v1.d.ts)                                       | [Host semantic or bounded raster brand icon](../.agents/docs/brand-icon/README.md)                                                                    |
@@ -247,6 +247,7 @@ and explicitly select identity-bearing snapshots.
 - [Channel Manager v11](channel-manager.v11.d.ts): Host-owned sectioned settings forms and a live own-service settings destination; see [settings and compatibility](../.agents/docs/channel-runtime/manager-v11-settings.md).
 
 - [Channel Manager v12](channel-manager.v12.d.ts) and [task settings v1](channel-task-settings.v1.d.ts): [scoped models and exact permissions](../.agents/docs/channel-runtime/task-settings-v1.md).
+- [Channel task settings v2](channel-task-settings.v2.d.ts): [runtime-aware defaults and permissions](../.agents/docs/channel-runtime/task-settings-v2.md).
 - [Channel Provider continuation v1](channel-provider-continuation.v1.d.ts): [explicit history-preserving Provider continuation](../.agents/docs/channel-runtime/provider-continuation-v1.md).
 
 - [Channel remote history v1](channel-remote-history.v1.d.ts): [bounded remote history and source identity](../.agents/docs/channel-runtime/remote-history-v1.md).

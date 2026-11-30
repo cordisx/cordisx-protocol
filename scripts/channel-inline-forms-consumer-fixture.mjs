@@ -3,9 +3,12 @@ import type { ChannelManagerV13 } from '@cordisx/protocol/channel-manager/v13'
 declare const channelDefaultsManager: ChannelManagerV13
 import type { ChannelManagerV12 } from '@cordisx/protocol/channel-manager/v12'
 import type { ChannelTaskConfigV1 } from '@cordisx/protocol/channel-task-settings/v1'
+import type { ChannelTaskConfigV2 } from '@cordisx/protocol/channel-task-settings/v2'
 declare const modelManager: ChannelManagerV12
 const modelConfig: ChannelTaskConfigV1 = { defaults: {}, scopes: [], permissions: [{ id: 'owner', effect: 'allow', userIds: ['user'], fields: ['model'], models: [{ providerId: 'example', model: 'example' }] }] }
 void modelConfig
+const runtimeConfig: ChannelTaskConfigV2 = { defaults: { runtime: 'agy' }, scopes: [], permissions: [{ id: 'owner', effect: 'allow', fields: ['runtime'], runtimeIds: ['agy'] }] }
+void runtimeConfig
 import type { ChannelManagerV9 } from '@cordisx/protocol/channel-manager/v9'
 import type { ChatExecutionReadbackV1 } from '@cordisx/protocol/chat-execution-settings/v1'
 import type { PluginDocumentsV1, PluginDocumentReadbackV1 } from '@cordisx/protocol/plugin-documents/v1'
