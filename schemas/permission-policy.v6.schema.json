@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/permission-policy.v6.schema.json",
+  "title": "CordisX Agent Session Creation Permission Policy v6",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "key", "policy"],
+  "properties": {
+    "$schema": {
+      "const": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/permission-policy.v6.schema.json"
+    },
+    "schemaVersion": { "const": 6 },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileId", "identity", "capability", "scope", "securityFingerprint"],
+      "properties": {
+        "profileId": { "$ref": "permission-common.v5.schema.json#/$defs/profileId" },
+        "identity": { "$ref": "permission-common.v5.schema.json#/$defs/identity" },
+        "capability": { "const": "agents.create" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["newSessions"],
+          "properties": { "newSessions": { "const": true } }
+        },
+        "securityFingerprint": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "policy": { "enum": ["ask", "allow-persistent", "deny-persistent"] }
+  }
+}
