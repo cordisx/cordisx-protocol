@@ -27,6 +27,9 @@ The compatible delivery order is:
 Unknown schemas and capabilities fail closed. A capability cannot enter a
 production Host catalog until every required risk field below is present.
 
+The separate [Agent creation policy](agent-create-policy-v1.md) covers future
+Agent Sessions without changing the meaning of an existing scoped record.
+
 ## Host capability catalog
 
 Each catalog entry is versioned and immutable for one Host release. It

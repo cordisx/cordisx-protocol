@@ -250,6 +250,8 @@ its scope are described in [conformance](../conformance/README.md).
   `permission-authorization-plan.v4.schema.json`, and
   `permission-authorization-decision.v4.schema.json`: Host DOM root/operation
   dimensions in the existing profile ledger, plan, and explicit decision path;
+- `permission-policy.v6.schema.json`: a policy scoped only to a plugin's future
+  Agent Session creation; see [Agent creation policies](../.agents/docs/platform-capabilities/agent-create-policy-v1.md);
 - `permission-authorization-plan.v7.schema.json` and
   `permission-authorization-decision.v7.schema.json`: the v4 capability
   vocabulary with explicitly deferred optional activation authority and a
