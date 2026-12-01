@@ -30,6 +30,18 @@ Existing saved checkpoints, full native history, attachments and private
 reasoning are not implicitly transferred. A separate history or checkpoint
 capability retains its own consent and scope requirements.
 
+The destination may request a bounded page of the immediately preceding
+session's confirmed Channel exchanges. The Host derives both sessions and the
+caller from the active authenticated turn; a caller cannot select another
+source. Each returned exchange must belong to the same sender, account,
+conversation and binding as the switch and contain a positively acknowledged
+reply to its exact recorded destination. Recheck current dispatch and switch
+authority for every page. Exclude unconfirmed effects, other senders,
+attachments and native tool output. Pages identify clipping and whether older
+records can still be examined; an empty page can still have a continuation.
+They never claim to be a complete native transcript. Changing authority or
+losing the active destination makes the read unavailable.
+
 Runtime-managed permissions and the original runtime's sandbox and reviewer
 are not automatically equivalent. A Host must validate the destination's
 actual supported settings and the existing runtime-managed choice before
