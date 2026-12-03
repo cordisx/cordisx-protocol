@@ -1,0 +1,9 @@
+{
+  "contract": "cordisx.platform-input-receipt/v1",
+  "schemaVersion": 1,
+  "inputId": "input-1",
+  "action": "steer",
+  "status": "accepted",
+  "session": { "providerId": "example", "remoteSessionId": "s" },
+  "turnId": "t"
+}

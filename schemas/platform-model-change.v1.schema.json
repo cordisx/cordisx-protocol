@@ -1,0 +1,10 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-model-change.v1.schema.json",
+  "type":"object","additionalProperties":false,"required":["action","session","modelId","expectedModelId"],
+  "properties":{
+    "action":{"const":"configure-model-v1"},"session":{"$ref":"platform-session.v1.schema.json#/$defs/sessionRef"},
+    "modelId":{"$ref":"platform-model.v1.schema.json#/$defs/opaqueId"},"expectedModelId":{"$ref":"platform-model.v1.schema.json#/$defs/opaqueId"},
+    "effort":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,31}$"}
+  }
+}
