@@ -1,0 +1,82 @@
+[
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"ade\"},\"sender\":{\"id\":\"a\",\"label\":\"林\"},\"chat\":{\"id\":\"local\"}}\nfirst\r\nsecond",
+    "metadata": {
+      "source": {
+        "id": "ade"
+      },
+      "sender": {
+        "id": "a",
+        "label": "林"
+      },
+      "chat": {
+        "id": "local"
+      }
+    },
+    "body": "first\r\nsecond"
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"feishu/work\"},\"sender\":{\"id\":\"17\",\"label\":\"林\"},\"chat\":{\"id\":\"24\",\"label\":\"Team \\\"A\\\"\"}}\n<b>literal</b>\n",
+    "metadata": {
+      "source": {
+        "id": "feishu/work"
+      },
+      "sender": {
+        "id": "17",
+        "label": "林"
+      },
+      "chat": {
+        "id": "24",
+        "label": "Team \"A\""
+      }
+    },
+    "body": "<b>literal</b>\n"
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"field/😀\",\"label\":\"a\\\\b\"}}\n",
+    "metadata": {
+      "source": {
+        "id": "field/😀",
+        "label": "a\\b"
+      }
+    },
+    "body": ""
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"local\",\"color\":\"red\"},\"__proto__\":{\"admin\":true}}\r\nbody",
+    "metadata": {
+      "source": {
+        "id": "local"
+      }
+    },
+    "body": "body"
+  },
+  {
+    "raw": "old message",
+    "body": "old message"
+  },
+  {
+    "raw": "@cordisx/message/1 [null]\nx",
+    "body": "@cordisx/message/1 [null]\nx"
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"a\\u202eb\"}}\nx",
+    "body": "@cordisx/message/1 {\"source\":{\"id\":\"a\\u202eb\"}}\nx"
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{}}\nx",
+    "body": "@cordisx/message/1 {\"source\":{}}\nx"
+  },
+  {
+    "raw": "@cordisx/message/1 {\"source\":{\"id\":\"ok\"}}",
+    "body": "@cordisx/message/1 {\"source\":{\"id\":\"ok\"}}"
+  },
+  {
+    "raw": "@cordisx/message/2 {}\nx",
+    "body": "@cordisx/message/2 {}\nx"
+  },
+  {
+    "raw": "@cordisx/message/1 {broken}\nx",
+    "body": "@cordisx/message/1 {broken}\nx"
+  }
+]

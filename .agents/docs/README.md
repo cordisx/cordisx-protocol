@@ -36,6 +36,8 @@ roles and change requirements are defined in the [maintenance rules](../rules/RE
 
 ## Agent, Session, and external services
 
+- [Message origin v1](message-origin-v1.md) defines an optional display-only prefix for text from different sources.
+
 - [Agent and Session runtime](agent-runtime/README.md): Agent handles, persistent
   SessionEvent facts, approvals, and the versioned admission entrypoints.
 - [Agent task permissions](agent-task-permission/README.md): command-bounded
