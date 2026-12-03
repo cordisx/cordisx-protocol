@@ -17,3 +17,8 @@ mode permits it, or explicitly skip with an empty native answer list. Secret que
 an unsupported marker and allow skipping. Closing the question, ending the turn, disconnecting or
 expiring the request revokes the key. A Host acknowledgment covers handing the answer to its
 pending request handler. Native processing and subsequent model output require separate evidence.
+
+When a model advertises `interrupt-only/v1`, turn control on that provider supports
+interruption and omits steering. A client can queue a user draft locally until a
+confirmed terminal turn. An absent effort or tool feature leaves the runtime default
+in effect. Present only controls with a defined operation for the selected runtime.
