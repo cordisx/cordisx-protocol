@@ -1,6 +1,6 @@
 {
   "name": "@cordisx/protocol",
-  "version": "0.1.0-beta.23",
+  "version": "0.1.0-beta.24",
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "repository": {
@@ -256,7 +256,10 @@
     "./plugin-generation-artifact/v1": "./types/plugin-generation-artifact.v1.d.ts",
     "./transient-canvas/v1": "./types/transient-canvas.v1.d.ts",
     "./raster-image/v1": "./types/raster-image.v1.d.ts",
-    "./message-origin/v1": { "types": "./types/message-origin.v1.d.ts", "default": "./runtime/message-origin.v1.js" },
+    "./message-origin/v1": {
+      "types": "./types/message-origin.v1.d.ts",
+      "default": "./runtime/message-origin.v1.js"
+    },
     "./brand-icon/v1": {
       "types": "./types/brand-icon.v1.d.ts",
       "default": "./runtime/brand-icon.v1.js"
@@ -471,7 +474,9 @@
     "./channel-outbound/v2": "./types/channel-outbound.v2.d.ts",
     "./channel-outbound/v3": "./types/channel-outbound.v3.d.ts",
     "./channel-forward/v1": "./types/channel-forward.v1.d.ts",
-    "./channel-thread-forward/v1": { "types": "./types/channel-thread-forward.v1.d.ts" },
+    "./channel-thread-forward/v1": {
+      "types": "./types/channel-thread-forward.v1.d.ts"
+    },
     "./channel-terminal-intent/v1": "./types/channel-terminal-intent.v1.d.ts",
     "./channel-runtime/v3": "./types/channel-runtime.v3.d.ts",
     "./channel-runtime/v4": "./types/channel-runtime.v4.d.ts",
