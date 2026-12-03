@@ -23,3 +23,7 @@ const receipt = {
   turnId: 't',
 } satisfies PlatformInputReceiptV1
 void [change, settings, receipt]
+import type {AnswerQuestionV1,PendingQuestionV1} from './platform-question.v1.js'
+const pending={contract:'cordisx.platform-question/v1',schemaVersion:1,requestKey:'r',turnId:'t',blocking:false,questions:[{id:'q',prompt:'Pick',choices:['a'],mode:'custom-choice'}]} satisfies PendingQuestionV1
+const reply={action:'answer-question-v1',session,requestKey:'r',turnId:'t',answers:[{questionId:'q',skip:true}]} satisfies AnswerQuestionV1
+void [pending,reply]

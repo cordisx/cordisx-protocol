@@ -17,3 +17,11 @@ See the [TypeScript declaration](../../../types/platform-creation-settings.v1.d.
 A model advertising `configure-idle-model/v1` can be selected within an idle session of the same provider via the versioned `configure-model-v1` task control action. The [request](../../../schemas/platform-model-change.v1.schema.json) supplies the complete session, expected current model, new model and optional supported effort. It requires an exact-request control grant at use. Ordinary static task-control declarations do not authorize the new operation. The Host rechecks the generation, model catalog, active session, idle turns and expected model before dispatch. It requires fresh, target-specific evidence of effective settings and verifies the session projection before confirming success. Another client may subsequently change the settings.
 
 On failure, consumers preserve the original draft and reconcile uncertain effects before retry. Across providers or runtimes, create a new session. A continuation must disclose and obtain agreement for the context to transfer. No previous permissions transfer to the destination.
+
+A restricted creation must record the intent before native dispatch. The Host binds the exact
+returned session to the intent durably. Before continuation or further input it checks the
+source, directory and effective restriction for that session. When an interrupted creation
+cannot be attributed safely, retain history access where authorized and suspend further
+execution. An uncorrelated native source label alone cannot authorize recovery. The per-tool
+check requires a complete connected catalog and positive evidence for retained tools;
+an empty or failed inventory cannot establish that a restriction took effect.
