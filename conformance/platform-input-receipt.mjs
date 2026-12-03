@@ -42,3 +42,16 @@ const sameProvider = {
 }
 assert.ok(change(sameProvider))
 assert.equal(change({ ...sameProvider, providerId: 'another' }), false)
+
+const question = ajv.compile(await load('../schemas/platform-question.v1.schema.json'))
+const reply = {
+  action: 'answer-question-v1',
+  session: fixture.session,
+  turnId: 'turn',
+  requestKey: 'request',
+  answers: [{ questionId: 'q', skip: true }],
+}
+assert.ok(question(reply))
+assert.ok(question({ ...reply, answers: [{ questionId: 'q', text: 'answer' }] }))
+assert.ok(question({ ...reply, answers: [{ questionId: 'q', option: 0 }] }))
+assert.equal(question({ ...reply, answers: [{ questionId: 'q', option: 0, text: 'ambiguous' }] }), false)

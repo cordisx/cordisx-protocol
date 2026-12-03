@@ -275,3 +275,5 @@ and explicitly select identity-bearing snapshots.
 - [Logical conversation continuation v1](conversation-continuation.v1.d.ts): [cross-provider modes and scoped history](../.agents/docs/conversation-continuation/v1.md).
 
 - [Channel model priority v1](channel-model-priority.v1.d.ts): [ordered task creation policy](../.agents/docs/channel-runtime/model-priority-v1.md).
+
+- [Platform question replies](platform-question.v1.d.ts) bind a response to one current runtime request.
