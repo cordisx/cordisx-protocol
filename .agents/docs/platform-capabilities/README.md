@@ -255,6 +255,10 @@ was issued. Reusing it with another query or after an incompatible generation
 change fails as `invalid-request`; the host never silently resumes a different
 provider's page.
 
+For per-chat reasoning effort and MCP restrictions, see [creation settings](creation-settings-v1.md).
+
+For submission and steering acknowledgement, see the optional [turn input receipt](input-receipt-v1.md).
+
 ## Two-phase task creation
 
 Task creation is intentionally two phase. In the current Codex adapter the

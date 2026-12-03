@@ -1,0 +1,7 @@
+{
+  "contract": "cordisx.platform-creation-settings/v1",
+  "schemaVersion": 1,
+  "reasoningEffort": "high",
+  "disableMcp": ["local-demo"],
+  "disableTools": [{ "server": "web-demo", "tools": ["read_note"] }]
+}

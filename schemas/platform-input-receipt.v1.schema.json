@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-input-receipt.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "schemaVersion", "inputId", "session", "turnId", "action", "status"],
+  "properties": {
+    "contract": { "const": "cordisx.platform-input-receipt/v1" },
+    "schemaVersion": { "const": 1 },
+    "inputId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" },
+    "session": { "$ref": "platform-session.v1.schema.json#/$defs/sessionRef" },
+    "turnId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" },
+    "action": { "enum": ["submit", "steer"] },
+    "status": { "const": "accepted" },
+    "expectedItemId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" }
+  }
+}
