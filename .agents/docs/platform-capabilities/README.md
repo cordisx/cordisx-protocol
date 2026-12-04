@@ -115,6 +115,8 @@ The behavior below describes the frozen v1 contract. The additive
 [permission-plan v7 successor](optional-permission-deferral-v7.md) defines
 activation without an install-time decision for undecided optional authority;
 older plan versions retain their existing behavior.
+The proposed [Certified plugin policy v8](certified-plugin-policy-v8.md) defines
+a separately identified Host policy for exact Certified artifacts.
 
 Before installation activation or enabling a disabled package, the Host builds
 one authorization plan from the normalized manifest. The plan contains every

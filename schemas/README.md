@@ -256,6 +256,9 @@ its scope are described in [conformance](../conformance/README.md).
   `permission-authorization-decision.v7.schema.json`: the v4 capability
   vocabulary with explicitly deferred optional activation authority and a
   Host-origin empty decision; see [deferral v7](../.agents/docs/platform-capabilities/optional-permission-deferral-v7.md);
+- `permission-authorization-plan.v8.schema.json` and
+  `permission-authorization-decision.v8.schema.json`: a distinct Host policy
+  for a verified Certified artifact; see [Certified plugin policy v8](../.agents/docs/platform-capabilities/certified-plugin-policy-v8.md);
 - `permission-capability-catalog.v3.schema.json`: complete 25-entry catalog
   with the original 22 non-DOM entries, structured rendering, and separately
   classified Host DOM read/modify eligibility;
