@@ -20,6 +20,10 @@ It does not establish Host adoption or interoperability.
 shapes and a narrow exact-plan binding reference. It does not establish Host
 adoption, complete manifest validation, or runtime enforcement.
 
+`permission-certified-policy-v8.mjs` checks the v8 plan and decision shapes,
+including a non-DOM certified policy, required evidence and v7 rejection. It
+does not establish Host-owned trust, revocation fencing or runtime enforcement.
+
 `channel-reply-routing.mjs` checks the explicit reply-policy v2 modes,
 readback version, closed fields and frozen v1 predecessors. Host routing,
 Agent choice, platform delivery and retry stability require Host evidence.
