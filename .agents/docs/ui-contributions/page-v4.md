@@ -104,6 +104,24 @@ permit this token, so no frozen schema or semantic icon-theme catalog changes.
 An older Host without this glyph rejects its registration; such a consumer
 must retain a supported token until using the matching Host implementation.
 
+## Search icon token and multi-column workspace headers
+
+The additive Host token `host:search` represents a magnifying-glass search
+action in standard page headers and commands. Like `host:log-out`, it selects a
+glyph only and is already permitted by the `hostIconToken` pattern and
+`host:${string}` type without changing frozen schemas; an older Host without
+`host:search` rejects its registration, so consumers targeting older Hosts must
+fall back to a supported token or body-local controls.
+
+When a Host places its standard page header above a multi-column workspace's
+middle list column alongside a Host-owned collapse control, structured
+`page.headerActions` declarations and registered owner commands remain the only
+public mechanism for contributing header actions. The Host retains header
+rendering, layout, tooltips, command authorization, focus, collapse controls,
+and generation cleanup. Layout components must not accept arbitrary React
+nodes, DOM handles, styles, or render/event callbacks for Host headers, and
+plugin body components must not mount into Host header DOM.
+
 ## Content inset
 
 Within this unreleased v4 experiment, `contentInset: 'none'` removes the

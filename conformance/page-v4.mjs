@@ -183,3 +183,28 @@ for (
   ]
 ) assert.equal(validate({ ...page, headerActions: [action] }), false, JSON.stringify(action).slice(0, 200))
 console.log('page v4 text image position and independent localized tooltip: defaults preserved, other actions rejected')
+
+assert.equal(
+  validate({
+    ...page,
+    contentInset: 'none',
+    headerActions: [
+      { id: 'search', label, icon: 'host:search', command: { id: 'toggle-search' } },
+      { id: 'new-chat', label, icon: 'host:new', command: { id: 'new-chat' } },
+    ],
+  }),
+  true,
+  JSON.stringify(validate.errors),
+)
+for (
+  const invalid of [
+    { ...page, middleHeaderTitle: 'Custom' },
+    { ...page, middleHeaderActions: [command] },
+    { ...page, headerActions: [{ ...command, icon: 'host:search', render: 'custom' }] },
+    { ...page, headerActions: [{ ...command, icon: 'host:search', style: { padding: 0 } }] },
+    { ...page, headerActions: [{ ...command, icon: 'host:search', onClick: 'fn' }] },
+  ]
+) assert.equal(validate(invalid), false, JSON.stringify(invalid).slice(0, 200))
+console.log(
+  'page v4 workspace search/create commands: closed serializable actions passed, arbitrary header props rejected',
+)

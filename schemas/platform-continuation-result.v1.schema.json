@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-continuation-result.v1.schema.json",
+  "title": "CordisX Platform continuation result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "state", "operationId"],
+  "properties": {
+    "contract": { "const": "cordisx.platform-continuation-result/v1" },
+    "state": { "enum": ["pending", "applied", "rejected", "unknown"] },
+    "operationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "destination": { "$ref": "#/$defs/sessionRef" },
+    "settingsStatus": { "const": "applied" },
+    "code": { "type": "string", "minLength": 1, "maxLength": 128 }
+  },
+  "dependentSchemas": {
+    "settingsStatus": { "properties": { "state": { "const": "applied" } } }
+  },
+  "oneOf": [
+    {
+      "properties": { "state": { "const": "pending" } },
+      "not": {
+        "anyOf": [
+          { "properties": { "destination": {} }, "required": ["destination"] },
+          { "properties": { "code": {} }, "required": ["code"] }
+        ]
+      }
+    },
+    {
+      "properties": { "state": { "const": "applied" }, "destination": {} },
+      "required": ["destination"],
+      "not": { "properties": { "code": {} }, "required": ["code"] }
+    },
+    {
+      "properties": { "state": { "const": "rejected" }, "code": {} },
+      "required": ["code"],
+      "not": { "properties": { "destination": {} }, "required": ["destination"] }
+    },
+    {
+      "properties": { "state": { "const": "unknown" } },
+      "not": { "properties": { "code": {} }, "required": ["code"] }
+    }
+  ],
+  "$defs": {
+    "sessionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "remoteSessionId"],
+      "properties": {
+        "providerId": { "$ref": "platform-model.v1.schema.json#/$defs/providerId" },
+        "remoteSessionId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" }
+      }
+    }
+  }
+}

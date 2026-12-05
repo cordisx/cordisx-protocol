@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-continuation-events.v1.schema.json",
+  "title": "CordisX Platform committed continuation history events v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "schemaVersion",
+    "truncated",
+    "events"
+  ],
+  "properties": {
+    "contract": {
+      "const": "cordisx.platform-continuation-events/v1"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operationId",
+          "occurredAt",
+          "direction",
+          "mode"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "occurredAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "direction": {
+            "enum": [
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "linked",
+              "fork"
+            ]
+          },
+          "peer": {
+            "$ref": "#/$defs/sessionRef"
+          },
+          "targetModel": {
+            "$ref": "platform-model.v1.schema.json#/$defs/modelRef"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sessionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId",
+        "remoteSessionId"
+      ],
+      "properties": {
+        "providerId": {
+          "$ref": "platform-model.v1.schema.json#/$defs/providerId"
+        },
+        "remoteSessionId": {
+          "$ref": "platform-model.v1.schema.json#/$defs/opaqueId"
+        }
+      }
+    }
+  }
+}

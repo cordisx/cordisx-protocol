@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-execution-policy.v1.schema.json",
+  "title": "Observed session execution policy v1",
+  "$defs": { "recovery": { "const": "resume-to-observe-v1" } },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "schemaVersion", "access", "scope", "approval"],
+  "properties": {
+    "contract": { "const": "cordisx.platform-execution-policy/v1" },
+    "schemaVersion": { "const": 1 },
+    "access": { "const": "observed" },
+    "review": { "type": "object", "additionalProperties": false, "required": ["observationId"], "properties": { "observationId": { "type": "string", "format": "uuid" } } },
+    "scope": { "enum": ["read-only", "workspace-write", "full-access", "custom"] },
+    "approval": { "enum": ["untrusted", "on-request", "on-failure", "never", "custom"] },
+    "reviewer": { "enum": ["user", "auto-review", "guardian"] },
+    "networkAccess": { "type": "boolean" },
+    "namedProfile": { "const": true },
+    "profileKind": { "enum": ["built-in", "custom"] }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-history-activity.v1.schema.json",
+  "title": "CordisX Platform history activity v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "schemaVersion",
+    "kind",
+    "state"
+  ],
+  "properties": {
+    "contract": {
+      "const": "cordisx.platform-history-activity/v1"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "tool",
+        "compaction",
+        "error"
+      ]
+    },
+    "state": {
+      "enum": [
+        "in-progress",
+        "completed",
+        "failed",
+        "declined",
+        "unknown"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 260,
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}(?: / [A-Za-z0-9_.:-]{1,128})?$"
+    },
+    "exitCode": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "compaction",
+              "error"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "name": false,
+          "exitCode": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "imageAttachmentSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "images"
+      ],
+      "properties": {
+        "images": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    }
+  }
+}

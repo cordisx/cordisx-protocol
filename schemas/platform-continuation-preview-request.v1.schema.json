@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-continuation-preview-request.v1.schema.json",
+  "title": "CordisX Platform continuation preview request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "source", "target", "mode"],
+  "properties": {
+    "contract": { "const": "cordisx.platform-continuation-preview-request/v1" },
+    "source": { "$ref": "#/$defs/sessionRef" },
+    "target": { "$ref": "platform-model.v1.schema.json#/$defs/modelRef" },
+    "settings": { "$ref": "#/$defs/effortSettings" },
+    "mode": { "enum": ["linked", "fork"] }
+  },
+  "$defs": {
+    "effortSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "reasoningEffort"],
+      "properties": {
+        "contract": {"const": "cordisx.platform-creation-settings/v1"},
+        "schemaVersion": {"const": 1},
+        "reasoningEffort": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"}
+      }
+    },
+    "sessionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "remoteSessionId"],
+      "properties": {
+        "providerId": { "$ref": "platform-model.v1.schema.json#/$defs/providerId" },
+        "remoteSessionId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" }
+      }
+    }
+  }
+}

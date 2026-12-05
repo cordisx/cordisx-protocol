@@ -1,5 +1,16 @@
 # TypeScript declarations
 
+- `platform-conversation-continuation/v1`: [explicit Platform continuation preview, start and reconcile](platform-conversation-continuation.v1.d.ts),
+  governed by [Platform conversation continuation v1](../.agents/docs/platform-capabilities/conversation-continuation-v1.md). Contract only; it does not establish Host support.
+
+- `platform-runtime-catalog/v1`: [runtime, service and model targets](platform-runtime-catalog.v1.d.ts),
+  governed by [runtime catalog v1](../.agents/docs/platform-capabilities/runtime-catalog-v1.md).
+
+- `platform-execution-policy/v1`: [observed session execution and approval policy](platform-execution-policy.v1.d.ts),
+  governed by [execution policy v1](../.agents/docs/platform-capabilities/execution-policy-v1.md).
+- `platform-background-task-read/v1`: [non-interactive task read](platform-background-task-read.v1.d.ts),
+  governed by [background task read v1](../.agents/docs/platform-capabilities/background-task-read-v1.md).
+
 - `channel-terminal-intent/v1`: [explicit terminal send correlation](channel-terminal-intent.v1.d.ts); see [semantics](../.agents/docs/channel-runtime/terminal-intent-v1.md).
 
 - `channel-forward/v1`: [independent forwarding and receipts](channel-forward.v1.d.ts), governed by [forward v1](../.agents/docs/channel-runtime/forward-v1.md).
@@ -72,9 +83,12 @@ not require a Host shell service; see the topic's ownership statement.
 | `connector-service/v1`             | [connector-service.v1.d.ts](connector-service.v1.d.ts)                         | [Specification](../.agents/docs/connector-service/README.md)                                                                                          |
 | `channel-runtime/v1`               | [channel-runtime.v1.d.ts](channel-runtime.v1.d.ts)                             | [Specification](../.agents/docs/channel-runtime/README.md)                                                                                            |
 | `channel-manager/v2`               | [channel-manager.v2.d.ts](channel-manager.v2.d.ts)                             | [Manager v2 and target issuance](../.agents/docs/channel-runtime/README.md#channel-manager-v2-operations-logs-and-ingress)                            |
+| `platform-fast-mode/v1`            | [platform-fast-mode.v1.d.ts](platform-fast-mode.v1.d.ts)                       | [Session speed settings](../.agents/docs/platform-capabilities/fast-mode-v1.md)                                                                       |
 | `platform-model-change/v1`         | [platform-model-change.v1.d.ts](platform-model-change.v1.d.ts)                 | [Idle model change](../.agents/docs/platform-capabilities/creation-settings-v1.md#in-place-model-changes)                                             |
 | `platform-creation-settings/v1`    | [platform-creation-settings.v1.d.ts](platform-creation-settings.v1.d.ts)       | [Session creation settings](../.agents/docs/platform-capabilities/creation-settings-v1.md)                                                            |
 | `message-origin/v1`                | [message-origin.v1.d.ts](message-origin.v1.d.ts)                               | [Display-only message origin](../.agents/docs/message-origin-v1.md)                                                                                   |
+| `platform-turn-files/v1`           | [platform-turn-files.v1.d.ts](platform-turn-files.v1.d.ts)                     | [Turn files](../.agents/docs/platform-capabilities/turn-files-and-history-v1.md)                                                                      |
+| `platform-history-activity/v1`     | [platform-history-activity.v1.d.ts](platform-history-activity.v1.d.ts)         | [History activity](../.agents/docs/platform-capabilities/turn-files-and-history-v1.md)                                                                |
 | `platform-input-receipt/v1`        | [platform-input-receipt.v1.d.ts](platform-input-receipt.v1.d.ts)               | [Turn input receipt](../.agents/docs/platform-capabilities/input-receipt-v1.md)                                                                       |
 | `platform-provider/v1`             | [platform-provider.v1.d.ts](platform-provider.v1.d.ts)                         | [Source-fenced Node provider registration](../.agents/docs/platform-provider/README.md)                                                               |
 | `platform-provider/v2`             | [platform-provider.v2.d.ts](platform-provider.v2.d.ts)                         | [Safe model mapping factory projection successor](../.agents/docs/platform-provider/README.md#factory-configuration-v2)                               |

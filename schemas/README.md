@@ -1,5 +1,14 @@
 # Schemas
 
+- Platform continuation v1: [preview request](platform-continuation-preview-request.v1.schema.json),
+  [disclosure](platform-continuation-disclosure.v1.schema.json), [request](platform-continuation-request.v1.schema.json),
+  [result](platform-continuation-result.v1.schema.json), and [committed events](platform-continuation-events.v1.schema.json). See
+  [Platform conversation continuation v1](../.agents/docs/platform-capabilities/conversation-continuation-v1.md).
+
+- [Platform runtime catalog v1](platform-runtime-catalog.v1.schema.json): explicit runtime,
+  model-service and model target identities; see [runtime catalog v1](../.agents/docs/platform-capabilities/runtime-catalog-v1.md).
+
+- [Turn files](platform-turn-files.v1.schema.json) and [history activity](platform-history-activity.v1.schema.json) extend exact session submission and authorized history reads.
 - [Whole-thread forwarding request v1](channel-thread-forward.v1.schema.json) and [receipt v1](channel-thread-forward-receipt.v1.schema.json): [independent native topic contract](../.agents/docs/channel-runtime/thread-forward-v1.md).
 
 - [Channel terminal intent v1](channel-terminal-intent.v1.schema.json): explicit terminal send correlation; [normative contract](../.agents/docs/channel-runtime/terminal-intent-v1.md).
@@ -499,6 +508,9 @@ its scope are described in [conformance](../conformance/README.md).
 - `platform-model.v1.schema.json`: one provider-aware model descriptor keyed by
   `(providerId, modelId)`;
 - `platform-model-page.v1.schema.json`: one provider-filtered model catalog;
+- [Platform creation settings v2](platform-creation-settings.v2.schema.json) carry an explicit model speed choice for a new task.
+- [Platform execution policy v1](platform-execution-policy.v1.schema.json) describes the most recent runtime-observed scope and approval policy for one session.
+- [Platform Fast mode v1](platform-fast-mode.v1.schema.json) selects speed for an idle session and its expected model.
 - `platform-session.v1.schema.json`: one provider-aware session summary keyed
   by `(providerId, remoteSessionId)`;
 - `platform-session-page.v1.schema.json`: one query- and snapshot-bound merged

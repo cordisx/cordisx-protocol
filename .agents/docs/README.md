@@ -23,7 +23,10 @@ roles and change requirements are defined in the [maintenance rules](../rules/RE
 - [Platform provider service](platform-provider/README.md): source-fenced Node
   provider definitions, redacted factory inputs, bounded broker calls, and
   Host-owned Fleet publication.
-- [Platform capabilities](platform-capabilities/README.md): portable provider,
+- [Platform capabilities](platform-capabilities/README.md), including the
+  [runtime catalog](platform-capabilities/runtime-catalog-v1.md) and
+  [platform conversation continuation v1](platform-capabilities/conversation-continuation-v1.md)
+  (contract only): portable provider,
   model, Session, identity, and permission contracts, with versioned permission
   successors, [runtime exact-request scopes](platform-capabilities/runtime-exact-request-v13.md),
   [optional permission deferral v7](platform-capabilities/optional-permission-deferral-v7.md),
@@ -178,7 +181,7 @@ contract availability here does not establish deployment or consumer acceptance.
 - [Agent context v1](agent-context/README.md): current context, threshold observation, and exact-turn control.
 - [Channel Manager v14](channel-runtime/manager-v14-continuation.md): continuation defaults form.
 
-- [Logical conversation continuation v1](conversation-continuation/v1.md): cross-provider modes, logical identity, disclosure, scoped source history, and failure fencing.
+- [Logical conversation continuation v1](conversation-continuation/v1.md): cross-provider modes, logical identity, disclosure, scoped source history, and failure fencing (with contract-only Platform entrypoints in [platform conversation continuation v1](platform-capabilities/conversation-continuation-v1.md)).
 
 - [Channel model priority v1](channel-runtime/model-priority-v1.md): ordered, authorized preflight selection for new tasks.
 - [Idle Channel model priority v1](channel-runtime/idle-model-priority-v1.md): explicitly authorized linked migration before an existing conversation dispatches a new input.
