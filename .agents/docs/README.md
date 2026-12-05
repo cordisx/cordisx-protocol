@@ -107,6 +107,8 @@ roles and change requirements are defined in the [maintenance rules](../rules/RE
 
 ## Maintainer material
 
+- [Desktop delegated Send v1 proposal](platform-capabilities/desktop-delegated-send-v1-proposal.md) requests external caller review.
+
 [Release operations](../maintainers/release.md) and
 [dated adoption notes](../maintainers/adoption-notes.md) are outside the normative
 specification layer. They record repository operations and historical handoffs;
