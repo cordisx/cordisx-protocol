@@ -1,0 +1,8 @@
+{
+  "contract": "cordisx.platform-history-activity/v1",
+  "schemaVersion": 1,
+  "kind": "tool",
+  "state": "failed",
+  "name": "commandExecution",
+  "exitCode": 1
+}

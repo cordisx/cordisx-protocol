@@ -8,6 +8,10 @@
     "skipLibCheck": true
   },
   "files": [
+    "platform-runtime-catalog.v1.d.ts",
+    "platform-runtime-catalog.v1.test.ts",
+    "platform-background-task-read.v1.d.ts",
+    "platform-background-task-read.v1.test.ts",
     "platform-conversation-options.test.ts",
     "channel-historical-resources.v1.test.ts",
     "channel-forward.v1.d.ts",
@@ -249,6 +253,8 @@
     "agent-context.v1.test.ts",
     "conversation-continuation.v1.d.ts",
     "conversation-continuation.v1.test.ts",
+    "platform-conversation-continuation.v1.d.ts",
+    "platform-conversation-continuation.v1.test.ts",
     "channel-outbound.v1.d.ts",
     "channel-runtime.v2.d.ts",
     "channel-outbound.v1.test.ts",

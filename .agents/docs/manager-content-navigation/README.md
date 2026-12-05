@@ -37,6 +37,12 @@ For a subroute the Host retains the declared parent as the final plugin breadcru
 
 The controlled Manager page body remains trusted local renderer code; this is not process or iframe isolation and grants no Platform, Agent, filesystem, or secret capability.
 
+### Same-page React route updates
+
+A React page may opt into `defineReactPage(component, { routeUpdates: 'same-page/v1' })`. In a standard Manager content seat, the Host resolves the destination and rechecks the surface, route, and page grants before sending updated route props to the same React tree. Retention requires the same active page registration, authenticated source, plugin generation, contribution, container, and header seat. A distinct Manager subroute declaration, a configuration form, or a changed page requires a new mount. Earlier Hosts continue to use mount-on-navigation. The outlet context and existing session-content contracts still apply.
+
+Use the current route props to select the detail view. Key any session-specific view and work to the full provider and session identity. Keep list state in the page, and cancel obsolete detail reads. On a full refresh, restore the route from the Host and read fresh account data. Reproduce a suspected remount by checking the list element identity, scroll offset, selection, and requests while switching between two test sessions, going back, and going forward.
+
 ## Conformance and TypeScript
 
 `conformance/manager-content-navigation.mjs` validates same-owner route resolution, named dynamic-record parameters, parent-cycle rejection, standard Manager page-shell compatibility, exact tab route maps, Host-derived back/history, and the renderer-safe output shape. Its fixtures explicitly reject free DOM, selectors, secrets, raw bridges, and plugin-owned history.

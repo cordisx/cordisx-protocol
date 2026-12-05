@@ -1,5 +1,7 @@
 # Test Vectors
 
+- [Turn files](platform-turn-files.v1.json) and [history activity](platform-history-activity.v1.json) illustrate bounded input and optional task-history metadata.
+
 - `channel-historical-resources.v1.json` contains source-selected resource byte request and ready/chunk result examples; it grants no Host acquisition or platform permission.
 
 - [Whole-thread forwarding v1](channel-thread-forward/v1.json): native topic envelope and real-ID receipt shapes.

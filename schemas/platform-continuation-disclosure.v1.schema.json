@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-continuation-disclosure.v1.schema.json",
+  "title": "CordisX Platform continuation disclosure v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "source",
+    "target",
+    "mode",
+    "logicalConversationId",
+    "expectedRevision",
+    "destination",
+    "omitted",
+    "handoff",
+    "targetProviderMayReceive",
+    "disclosureDigest"
+  ],
+  "properties": {
+    "contract": { "const": "cordisx.platform-continuation-disclosure/v1" },
+    "source": { "$ref": "#/$defs/sessionRef" },
+    "target": { "$ref": "platform-model.v1.schema.json#/$defs/modelRef" },
+    "settings": { "$ref": "platform-continuation-preview-request.v1.schema.json#/$defs/effortSettings" },
+    "mode": { "enum": ["linked", "fork"] },
+    "logicalConversationId": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "expectedRevision": { "type": "integer", "minimum": 0 },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeId", "runtimeLabel", "serviceId", "serviceLabel"],
+      "properties": {
+        "runtimeId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "runtimeLabel": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "serviceLabel": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "historyCategories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["user-text", "assistant-text", "plan", "command", "tool"] }
+    },
+    "inheritsHistory": { "const": true },
+    "omitted": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["attachment", "raw-reasoning", "encrypted-reasoning", "unsupported", "not-authorized"]
+      }
+    },
+    "handoff": { "const": "none" },
+    "targetProviderMayReceive": { "const": true },
+    "disclosureDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "oneOf": [
+    {
+      "properties": { "mode": { "const": "linked" }, "historyCategories": {} },
+      "required": ["historyCategories"],
+      "not": { "properties": { "inheritsHistory": {} }, "required": ["inheritsHistory"] }
+    },
+    {
+      "properties": { "mode": { "const": "fork" }, "inheritsHistory": {} },
+      "required": ["inheritsHistory"],
+      "not": { "properties": { "historyCategories": {} }, "required": ["historyCategories"] }
+    }
+  ],
+  "$defs": {
+    "sessionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "remoteSessionId"],
+      "properties": {
+        "providerId": { "$ref": "platform-model.v1.schema.json#/$defs/providerId" },
+        "remoteSessionId": { "$ref": "platform-model.v1.schema.json#/$defs/opaqueId" }
+      }
+    }
+  }
+}

@@ -64,7 +64,44 @@ try {
       + channelConversationConsumerFixture
       + channelInlineFormsConsumerFixture
       + distributionServicesConsumerFixture
-      + `import type { AgentContextV1 } from '@cordisx/protocol/agent-context/v1'
+      + `import type { PlatformBackgroundTaskReadV1 } from '@cordisx/protocol/platform-background-task-read/v1'
+import type { PlatformExecutionPolicyV1 } from '@cordisx/protocol/platform-execution-policy/v1'
+declare const sampledPolicy: PlatformExecutionPolicyV1
+sampledPolicy.access satisfies 'observed'
+declare const backgroundRead: PlatformBackgroundTaskReadV1<{ providerId: string; remoteSessionId: string }, { title: string }, { code: string }>
+backgroundRead.readIfAuthorized({ session: { providerId: 'provider', remoteSessionId: 'session' } })
+import type { PlatformRuntimeModelsV1 } from '@cordisx/protocol/platform-runtime-catalog/v1'
+import type {
+  PlatformContinuationDisclosureV1,
+  PlatformContinuationPreviewRequestV1,
+  PlatformContinuationRequestV1,
+  PlatformContinuationResultV1,
+  PlatformTasksContinuationV1,
+} from '@cordisx/protocol/platform-conversation-continuation/v1'
+declare const runtimeModels: PlatformRuntimeModelsV1<{ ref: { providerId: string; modelId: string } }, { code: string }>
+runtimeModels.listRuntimeTargets().then(result => { if (result.ok) result.value.targets[0]?.model.ref.modelId satisfies string | undefined })
+declare const taskContinuation: PlatformTasksContinuationV1<{ code: string }>
+declare const continuationPreview: PlatformContinuationPreviewRequestV1
+declare const continuationDisclosure: PlatformContinuationDisclosureV1
+declare const continuationRequest: PlatformContinuationRequestV1
+declare const continuationResult: PlatformContinuationResultV1
+taskContinuation.continuation?.preview(continuationPreview).then(res => {
+  if (res.ok) res.value.disclosureDigest satisfies string
+})
+taskContinuation.continuation?.start(continuationRequest).then(res => {
+  if (res.ok) res.value satisfies PlatformContinuationResultV1
+})
+taskContinuation.continuation?.reconcile({ operationId: 'op' }).then(res => {
+  if (res.ok) res.value.state satisfies PlatformContinuationResultV1['state']
+})
+void [continuationDisclosure, continuationResult]
+import type { PlatformHistoryActivityV1 } from '@cordisx/protocol/platform-history-activity/v1'
+import type { PlatformTurnFilesV1 } from '@cordisx/protocol/platform-turn-files/v1'
+declare const activity: PlatformHistoryActivityV1
+declare const selectedFiles: PlatformTurnFilesV1
+activity.kind satisfies 'tool' | 'compaction' | 'error'
+selectedFiles.items[0]?.mediaType satisfies 'text/plain' | 'image/png' | 'image/jpeg' | undefined
+import type { AgentContextV1 } from '@cordisx/protocol/agent-context/v1'
 import type { AgentTurnControlV1 } from '@cordisx/protocol/agent-turn-control/v1'
 import type { ChannelManagerV14 } from '@cordisx/protocol/channel-manager/v14'
 import type { ChannelManagerV15 } from '@cordisx/protocol/channel-manager/v15'

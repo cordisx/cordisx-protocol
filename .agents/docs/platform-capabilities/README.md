@@ -1,5 +1,20 @@
 # Platform capability protocol v1
 
+[Turn files and history activity](turn-files-and-history-v1.md) describes attachment submission, model support and optional runtime events in authorized history.
+
+The optional [runtime catalog v1](runtime-catalog-v1.md) identifies runtime,
+model-service and model choices without inferring identity from opaque IDs.
+
+See [observed session execution policy v1](execution-policy-v1.md) for the optional readback of the current session’s last observed execution and approval settings.
+
+The optional [background task read v1](background-task-read-v1.md) adds a
+non-interactive read using an existing matching task-content grant.
+
+The optional [platform conversation continuation v1](conversation-continuation-v1.md)
+exposes contract-only `preview` and single-use `start` operations over
+[logical conversation continuation v1](../conversation-continuation/v1.md) without
+asserting Host adoption.
+
 This specification is normative for adapter-neutral CordisX access to host
 models, tasks, and turns. It defines the authority and result boundary even
 when a host cannot safely bind the runtime API to its current connection.
@@ -256,6 +271,8 @@ CWD, search term, limit, adapter generations, and the snapshot from which it
 was issued. Reusing it with another query or after an incompatible generation
 change fails as `invalid-request`; the host never silently resumes a different
 provider's page.
+
+For verified speed selection on a specific model, see [session speed settings](fast-mode-v1.md).
 
 For per-chat reasoning effort and MCP restrictions, see [creation settings](creation-settings-v1.md).
 

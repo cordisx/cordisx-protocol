@@ -1,0 +1,12 @@
+{
+  "contract": "cordisx.platform-turn-files/v1",
+  "schemaVersion": 1,
+  "expectedModelId": "model-a",
+  "items": [
+    {
+      "name": "notes.txt",
+      "mediaType": "text/plain",
+      "data": "aGVsbG8="
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Conformance
 
+- `node conformance/platform-execution-policy.mjs` checks the observed execution policy schema, compatibility with an omitted review identifier, and rejection of malformed policy fields.
+
+- `node conformance/platform-conversation-continuation.mjs` checks the closed Platform continuation shapes, Host-derived actor boundary, Host-issued disclosure digest binding (including mode, category subset, identity, destination label, permission, and source-version invalidation), single-use intents and no automatic retry of `unknown`. It is a reference model, not Host adoption evidence.
+
 - `node conformance/channel-historical-resources.mjs` checks closed resource requests/results and bounded-byte vectors. It also runs from the existing remote-history gate; SDK/source authorization and actual consumption require Host evidence.
 
 - `node conformance/channel-thread-forward.mjs` checks native topic request/receipt shapes; authorization, idempotency and platform effects require Host evidence. It also runs from the existing forwarding gate.

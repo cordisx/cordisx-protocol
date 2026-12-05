@@ -1,0 +1,8 @@
+{
+  "contract": "cordisx.platform-execution-policy/v1",
+  "schemaVersion": 1,
+  "access": "observed",
+  "scope": "read-only",
+  "approval": "never",
+  "networkAccess": false
+}

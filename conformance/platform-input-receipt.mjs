@@ -43,6 +43,19 @@ const sameProvider = {
 assert.ok(change(sameProvider))
 assert.equal(change({ ...sameProvider, providerId: 'another' }), false)
 
+const fastSettings = ajv.compile(await load('../schemas/platform-creation-settings.v2.schema.json'))
+const fastChange = ajv.compile(await load('../schemas/platform-fast-mode.v1.schema.json'))
+for (const fastMode of [false, true]) {
+  const v2 = { ...selected, contract: 'cordisx.platform-creation-settings/v2', schemaVersion: 2, fastMode }
+  assert.ok(fastSettings(v2))
+  assert.equal(settings(v2), false)
+  assert.equal(fastSettings({ ...v2, fastMode: null }), false)
+  const request = { action: 'configure-fast-mode-v1', expectedModelId: 'current', session: fixture.session, fastMode }
+  assert.ok(fastChange(request))
+  assert.equal(fastChange({ ...request, fastMode: 'priority' }), false)
+  assert.equal(fastChange({ ...request, providerId: 'another' }), false)
+}
+
 const question = ajv.compile(await load('../schemas/platform-question.v1.schema.json'))
 const reply = {
   action: 'answer-question-v1',

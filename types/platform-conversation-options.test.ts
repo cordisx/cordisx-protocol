@@ -40,3 +40,17 @@ const reply = {
   answers: [{ questionId: 'q', skip: true }],
 } satisfies AnswerQuestionV1
 void [pending, reply]
+
+import type { PlatformCreationSettingsV2, PlatformFastModeChangeV1 } from './platform-fast-mode.v1.js'
+const fastSettings = {
+  contract: 'cordisx.platform-creation-settings/v2',
+  schemaVersion: 2,
+  fastMode: true,
+} satisfies PlatformCreationSettingsV2
+const ordinary = {
+  action: 'configure-fast-mode-v1',
+  session,
+  expectedModelId: 'same',
+  fastMode: false,
+} satisfies PlatformFastModeChangeV1
+void [fastSettings, ordinary]

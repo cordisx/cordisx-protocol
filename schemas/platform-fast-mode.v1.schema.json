@@ -1,0 +1,10 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/platform-fast-mode.v1.schema.json",
+  "type":"object","additionalProperties":false,"required":["action","session","expectedModelId","fastMode"],
+  "properties":{
+    "action":{"const":"configure-fast-mode-v1"},"session":{"$ref":"platform-session.v1.schema.json#/$defs/sessionRef"},
+    "expectedModelId":{"$ref":"platform-model.v1.schema.json#/$defs/opaqueId"},
+    "fastMode":{"type":"boolean"}
+  }
+}
