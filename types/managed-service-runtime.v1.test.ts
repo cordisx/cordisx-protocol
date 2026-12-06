@@ -33,11 +33,22 @@ const reasoningRoute: import('./managed-service-runtime.v1.js').ManagedNativePro
   gatewayModelId: 'model-id',
   reasoningCapabilities: { efforts: ['low', 'high'], defaultEffort: 'high' },
   contextWindow: 65_536,
+  supportsImageInput: true,
 }
 void reasoningRoute
 if (registration.nativeProviderCapabilities?.contextWindow === true) {
   registration.nativeProviderCapabilities.contextWindow satisfies true
 }
+if (registration.nativeProviderCapabilities?.supportsImageInput === true) {
+  registration.nativeProviderCapabilities.supportsImageInput satisfies true
+}
+const invalidImageRoute: import('./managed-service-runtime.v1.js').ManagedNativeProviderRouteV1 = {
+  alias: 'a',
+  gatewayModelId: 'b',
+  // @ts-expect-error image capability must be a boolean
+  supportsImageInput: 'yes',
+}
+void invalidImageRoute
 if (registration.nativeProviderCapabilities?.credentialScopeLease === true) {
   registration.nativeProviderCapabilities.credentialScopeLease satisfies true
   void registration.publishNativeProvider({

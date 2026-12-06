@@ -168,6 +168,31 @@ route with metadata omitted, but MUST keep the choices unknown instead of
 claiming the new capability survived. Publication and native interoperability
 remain separate from Protocol conformance.
 
+## Managed native provider image inputs
+
+`ManagedNativeProviderRouteV1.supportsImageInput` is an optional boolean for
+the exact published gateway route. Omission indicates that support is unknown. A provider may
+declare `true` only when the route can carry image input across every eligible
+upstream; `false` indicates that image input is unavailable. Conflicting or incomplete
+upstream information remains unknown. When route capabilities change, the
+provider MUST update the catalog generation and digest, and MUST retire the old
+publication before serving the changed routes.
+
+The provider MUST include this field only when the registration handle's
+`nativeProviderCapabilities.supportsImageInput` is exactly `true`. Older Hosts
+may reject the field; when the signal is absent, omit it and treat support as
+unknown. Older publications and their digests remain unchanged. This signal and
+metadata grant no endpoint, credential, authentication or execution authority;
+the Host retains its existing service binding, permissions and lease checks.
+The declaration is the admitted provider's claim, not proof of an upstream
+identity or a guarantee of future availability.
+
+When the image field is present, its canonical route tuple is
+`[alias, gatewayModelId, reasoningCapabilitiesOrNull, contextWindowOrNull, supportsImageInput]`.
+The `null` values are tuple placeholders only. Routes without this field use
+the preceding legacy tuple forms unchanged. The value `false` is distinct from
+omission and from `true`; changing or removing it changes the digest.
+
 ## Managed native provider credential scope
 
 A provider MAY add `credentialScope` to a publication only when
