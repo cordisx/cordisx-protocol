@@ -63,5 +63,30 @@
         }
       }
     }
+  },
+  "$defs": {
+    "fileInputDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "reason",
+        "dispatch"
+      ],
+      "properties": {
+        "kind": {
+          "const": "image"
+        },
+        "reason": {
+          "enum": [
+            "unsupported",
+            "capability-unconfirmed"
+          ]
+        },
+        "dispatch": {
+          "const": "not-dispatched"
+        }
+      }
+    }
   }
 }

@@ -21,3 +21,12 @@ for (
 }
 assert.equal(verify({ ...valid, items: [] }), false)
 assert.equal(verify({ ...valid, items: [...valid.items, ...valid.items, ...valid.items] }), false)
+
+const schema = await load('../schemas/platform-turn-files.v1.schema.json')
+const checkDiagnostic = new Ajv({ strict: true }).compile(schema.$defs.fileInputDiagnostic)
+const refusal = { kind: 'image', reason: 'unsupported', dispatch: 'not-dispatched' }
+assert.ok(checkDiagnostic(refusal))
+assert.ok(checkDiagnostic({ ...refusal, reason: 'capability-unconfirmed' }))
+for (const change of [{ reason: 'timeout' }, { dispatch: 'unknown' }, { kind: 'file' }, { name: 'content.png' }]) {
+  assert.equal(checkDiagnostic({ ...refusal, ...change }), false)
+}

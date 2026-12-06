@@ -8,7 +8,11 @@ The envelope contains one or two files selected by the user. Each file contains 
 
 For `text/plain`, provide valid UTF-8 without NUL. A Codex adapter may represent the contents as a native text input with a quoted file name. For `image/png` and `image/jpeg`, the selected model must also advertise `turn-input-images/v1`. The Host verifies the declared signature and submits the supplied data through the runtime’s image input. Runtime decoding may still fail. Neither the API nor a history entry promises a downloadable file.
 
+A model descriptor may advertise `turn-input-images-unsupported/v1` when the runtime explicitly excludes images for that exact provider and model, while older descriptors can omit both image features. Missing, conflicting, ambiguous, or unavailable evidence leaves image support unconfirmed. Hosts retain the selected model and provider identity through dispatch.
+
 ### Retries and diagnostics
+
+Before sending a turn, the Host may attach `error.fileInput` to a failed result, with `kind` set to `image`, `dispatch` set to `not-dispatched`, and `reason` set to `unsupported` for a verified exclusion or `capability-unconfirmed` when support cannot be established. A Host that may already have sent the turn must omit this diagnostic, and an older Host may omit it on any failure, so its absence supplies no delivery evidence. The diagnostic contains no attachment name, bytes, URL, or path.
 
 - Read the [receipt contract](input-receipt-v1.md) before offering a retry.
 - Keep the user’s selection on failure. If dispatch or acceptance is uncertain, reconcile with the runtime and require a deliberate action before sending again.
