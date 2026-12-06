@@ -9,3 +9,10 @@ export interface PlatformTurnFilesV1 {
     readonly data: string
   }[]
 }
+
+/** Optional error.fileInput returned before dispatch to the selected runtime. */
+export interface PlatformTurnFileInputDiagnosticV1 {
+  readonly kind: 'image'
+  readonly reason: 'unsupported' | 'capability-unconfirmed'
+  readonly dispatch: 'not-dispatched'
+}
