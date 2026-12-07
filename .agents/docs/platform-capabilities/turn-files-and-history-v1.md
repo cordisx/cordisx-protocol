@@ -8,6 +8,11 @@ The envelope contains one or two files selected by the user. Each file contains 
 
 For `text/plain`, provide valid UTF-8 without NUL. A Codex adapter may represent the contents as a native text input with a quoted file name. For `image/png` and `image/jpeg`, the selected model must also advertise `turn-input-images/v1`. The Host verifies the declared signature and submits the supplied data through the runtime’s image input. Runtime decoding may still fail. Neither the API nor a history entry promises a downloadable file.
 
+The optional [image submission attempt v1](image-submission-attempt-v1.md)
+extension defines an additional, separately advertised way to submit images.
+It does not change the meaning of `turn-input-images/v1` or the behavior of
+Hosts and clients that do not implement that extension.
+
 A model descriptor may advertise `turn-input-images-unsupported/v1` when the runtime explicitly excludes images for that exact provider and model, while older descriptors can omit both image features. Missing, conflicting, ambiguous, or unavailable evidence leaves image support unconfirmed. Hosts retain the selected model and provider identity through dispatch.
 
 ### Retries and diagnostics
