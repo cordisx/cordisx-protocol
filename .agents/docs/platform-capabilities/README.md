@@ -4,6 +4,9 @@
 The additive [image submission attempt v1](image-submission-attempt-v1.md)
 allows a Host to advertise image transport independently of model support.
 
+The proposed [draft files v1](draft-files-v1.md) describes owner-scoped binary
+draft storage; it is not yet a released Host capability.
+
 The optional [runtime catalog v1](runtime-catalog-v1.md) identifies runtime,
 model-service and model choices without inferring identity from opaque IDs.
 
