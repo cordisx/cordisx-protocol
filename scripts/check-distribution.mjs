@@ -97,10 +97,13 @@ taskContinuation.continuation?.reconcile({ operationId: 'op' }).then(res => {
 void [continuationDisclosure, continuationResult]
 import type { PlatformHistoryActivityV1 } from '@cordisx/protocol/platform-history-activity/v1'
 import type { PlatformTurnFilesV1 } from '@cordisx/protocol/platform-turn-files/v1'
+import type { PlatformDraftFilesV1 } from '@cordisx/protocol/platform-draft-files/v1'
 declare const activity: PlatformHistoryActivityV1
 declare const selectedFiles: PlatformTurnFilesV1
+declare const draftFiles: PlatformDraftFilesV1
 activity.kind satisfies 'tool' | 'compaction' | 'error'
 selectedFiles.items[0]?.mediaType satisfies 'text/plain' | 'image/png' | 'image/jpeg' | undefined
+draftFiles.contract satisfies 'cordisx.platform-draft-files/v1'
 import type { AgentContextV1 } from '@cordisx/protocol/agent-context/v1'
 import type { AgentTurnControlV1 } from '@cordisx/protocol/agent-turn-control/v1'
 import type { ChannelManagerV14 } from '@cordisx/protocol/channel-manager/v14'

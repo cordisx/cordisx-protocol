@@ -13,6 +13,8 @@
     "platform-background-task-read.v1.d.ts",
     "platform-background-task-read.v1.test.ts",
     "platform-conversation-options.test.ts",
+    "platform-draft-files.v1.d.ts",
+    "platform-draft-files.v1.test.ts",
     "channel-historical-resources.v1.test.ts",
     "channel-forward.v1.d.ts",
     "channel-forward.v1.test.ts",
