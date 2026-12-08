@@ -31,6 +31,11 @@ function digest(catalog) {
       if (reasoning === undefined) tuple.push(null)
       tuple.push(route.contextWindow)
     }
+    if (route.supportsImageInput !== undefined) {
+      if (reasoning === undefined && route.contextWindow === undefined) tuple.push(null)
+      if (route.contextWindow === undefined) tuple.push(null)
+      tuple.push(route.supportsImageInput)
+    }
     return tuple
   })
   return `sha256:${
@@ -97,7 +102,26 @@ assert.equal(valid(unknownWindow), true)
 assert.equal(unknownWindow.digest, vectors[0].digest)
 const legacySchema = structuredClone(schema)
 delete legacySchema.properties.routes.items.properties.contextWindow
+delete legacySchema.properties.routes.items.properties.supportsImageInput
 const legacyValidate = new Ajv2020({ strict: true, allErrors: true }).compile(legacySchema)
 assert.equal(legacyValidate(vectors[0]), true)
 assert.equal(legacyValidate(vectors[2]), false)
-console.log('Managed native provider catalog: legacy, reasoning and context-window conformance passed')
+for (const value of [null, 'true', 1, {}, []]) {
+  const candidate = structuredClone(vectors[4])
+  candidate.routes[0].supportsImageInput = value
+  candidate.digest = digest(candidate)
+  assert.equal(valid(candidate), false)
+}
+const changedImage = structuredClone(vectors[4])
+changedImage.routes[0].supportsImageInput = false
+assert.equal(valid(changedImage), false)
+changedImage.digest = digest(changedImage)
+assert.equal(valid(changedImage), true)
+assert.notEqual(changedImage.digest, vectors[4].digest)
+delete changedImage.routes[0].supportsImageInput
+changedImage.digest = digest(changedImage)
+assert.equal(changedImage.digest, vectors[0].digest)
+assert.equal(legacyValidate(vectors[4]), false)
+console.log(
+  'Managed native provider catalog: legacy, reasoning, context-window and image capability conformance passed',
+)

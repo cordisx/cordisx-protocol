@@ -271,6 +271,8 @@ export interface ManagedNativeProviderRouteV1 {
   readonly reasoningCapabilities?: ModelReasoningCapabilitiesV1
   /** Discovered context-window token limit; omission means unknown, not a default. */
   readonly contextWindow?: number
+  /** Declared image-input capability for this exact route; omission means unknown. */
+  readonly supportsImageInput?: boolean
 }
 
 export interface ManagedNativeProviderCatalogV1 {
@@ -350,7 +352,7 @@ export interface ManagedServiceRegistrationHandleV1 {
   readonly binding: ManagedServiceBindingV1
   readonly revision: `sha256:${string}`
   /** Host accepts and preserves the optional managed-route context window. */
-  readonly nativeProviderCapabilities?: { readonly contextWindow: true; readonly credentialScopeLease?: true; readonly scopedNativeCatalog?: true }
+  readonly nativeProviderCapabilities?: { readonly contextWindow: true; readonly supportsImageInput?: true; readonly credentialScopeLease?: true; readonly scopedNativeCatalog?: true }
   inspect(): Promise<ManagedServiceProjectionV1>
   authenticate(
     action: 'login' | 'logout' | 'refresh',

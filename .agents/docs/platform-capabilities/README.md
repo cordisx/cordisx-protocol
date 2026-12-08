@@ -1,6 +1,11 @@
 # Platform capability protocol v1
 
 [Turn files and history activity](turn-files-and-history-v1.md) describes attachment submission, model support and optional runtime events in authorized history.
+The additive [image submission attempt v1](image-submission-attempt-v1.md)
+allows a Host to advertise image transport independently of model support.
+
+The proposed [draft files v1](draft-files-v1.md) describes owner-scoped binary
+draft storage; it is not yet a released Host capability.
 
 The optional [runtime catalog v1](runtime-catalog-v1.md) identifies runtime,
 model-service and model choices without inferring identity from opaque IDs.

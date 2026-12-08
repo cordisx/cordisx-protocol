@@ -58,5 +58,29 @@
         "contextWindow": 32768
       }
     ]
+  },
+  {
+    "generation": "generation-1",
+    "digest": "sha256:885d4856cb716dd62a0a2021cb66b416175115fd3deeb073484d7f2672974b0a",
+    "defaultAlias": "model",
+    "routes": [
+      {
+        "alias": "model",
+        "gatewayModelId": "model-id",
+        "supportsImageInput": true
+      }
+    ]
+  },
+  {
+    "generation": "generation-1",
+    "digest": "sha256:55e548cd5ee3bb245eea0bf47ac3fbf9088ca9f369d19e6c6409873732442ca5",
+    "defaultAlias": "model",
+    "routes": [
+      {
+        "alias": "model",
+        "gatewayModelId": "model-id",
+        "supportsImageInput": false
+      }
+    ]
   }
 ]
