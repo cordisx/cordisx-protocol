@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/control-plane-runtimes.v1.schema.json",
+  "title": "CordisX Control Plane Runtimes v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "schemaVersion", "ok", "runtimes", "targets", "sshWorkspaces"],
+  "properties": {
+    "contract": { "const": "cordisx.control-plane.runtimes/v1" },
+    "schemaVersion": { "const": 1 },
+    "ok": { "const": true },
+    "runtimes": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/runtimeDescriptor" }
+    },
+    "targets": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/runtimeTarget" }
+    },
+    "sshWorkspaces": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/sshWorkspaceSummary" }
+    }
+  },
+  "$defs": {
+    "runtimeCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["create", "send", "steer", "interrupt", "resume", "events", "sshWorkspace"],
+      "properties": {
+        "create": { "type": "boolean" },
+        "send": { "type": "boolean" },
+        "steer": { "type": "boolean" },
+        "interrupt": { "type": "boolean" },
+        "resume": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "sshWorkspace": { "type": "boolean" }
+      }
+    },
+    "runtimeDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeId", "label", "state", "capabilities"],
+      "properties": {
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "state": { "type": "string", "enum": ["ready", "unavailable"] },
+        "capabilities": { "$ref": "#/$defs/runtimeCapabilities" },
+        "diagnostic": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    },
+    "modelCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelId", "label"],
+      "properties": {
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "isDefault": { "type": "boolean" },
+        "supportsFastMode": { "type": "boolean" },
+        "supportsImageInput": { "type": "boolean" },
+        "reasoningEfforts": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "control-plane-common.v1.schema.json#/$defs/reasoningEffort" }
+        },
+        "defaultReasoningEffort": { "$ref": "control-plane-common.v1.schema.json#/$defs/reasoningEffort" }
+      }
+    },
+    "runtimeTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeId", "runtimeLabel", "providerId", "serviceId", "serviceLabel", "model"],
+      "properties": {
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "runtimeLabel": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "serviceId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "serviceLabel": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "workspace": { "$ref": "control-plane-common.v1.schema.json#/$defs/workspaceBinding" },
+        "model": { "$ref": "#/$defs/modelCapability" }
+      }
+    },
+    "sshWorkspaceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "host", "port", "user", "cwd", "modelProvider", "state"],
+      "properties": {
+        "id": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "host": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "user": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cwd": { "type": "string", "maxLength": 4096, "pattern": "^/[^\\u0000-\\u001f\\u007f]*$" },
+        "modelProvider": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "state": { "type": "string", "enum": ["ready", "unavailable"] },
+        "diagnostic": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    }
+  }
+}

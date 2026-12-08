@@ -1,5 +1,8 @@
 # TypeScript declarations
 
+- `control-plane/v1`: [unified Agent Control Plane across runtimes, tasks, providers, and plugins](control-plane.v1.d.ts),
+  governed by [Unified Agent Control Plane v1](../.agents/docs/control-plane/v1.md).
+
 - `platform-conversation-continuation/v1`: [explicit Platform continuation preview, start and reconcile](platform-conversation-continuation.v1.d.ts),
   governed by [Platform conversation continuation v1](../.agents/docs/platform-capabilities/conversation-continuation-v1.md). Contract only; it does not establish Host support.
 

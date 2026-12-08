@@ -1,5 +1,7 @@
 # Conformance
 
+- `node conformance/control-plane.mjs` checks the five `control-plane/v1` domain schemas (`common`, `runtimes`, `tasks`, `providers`, `plugins`), `operationId` bounds, structured error codes, secret-free provider readback, and SSE task event envelopes. Host loopback enforcement and multi-runtime execution require Host integration tests.
+
 - `node conformance/platform-image-submission-attempt.mjs` checks model-feature
   negotiation and the image attempt reference outcomes; it does not establish
   Host transport, runtime delivery, or service acceptance.

@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 // Public import coverage for the packed consumer smoke test.
 export const expectedExports = [
+  './control-plane/v1',
   './channel-forward/v1',
   './channel-thread-forward/v1',
   './channel-terminal-intent/v1',
@@ -183,6 +184,7 @@ export const expectedExports = [
 ].sort()
 
 export const expectedFiles = [
+  'types/control-plane.v1.d.ts',
   'types/channel-forward.v1.d.ts',
   'types/channel-thread-forward.v1.d.ts',
   'types/channel-terminal-intent.v1.d.ts',

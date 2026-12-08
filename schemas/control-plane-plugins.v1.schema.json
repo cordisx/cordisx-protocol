@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/control-plane-plugins.v1.schema.json",
+  "title": "CordisX Control Plane Plugins v1",
+  "oneOf": [
+    { "$ref": "#/$defs/pluginsListResult" },
+    { "$ref": "#/$defs/pluginToggleResult" }
+  ],
+  "$defs": {
+    "pluginView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version", "digest", "enabled", "status", "dependencies", "dependents"],
+      "properties": {
+        "id": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "digest": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "enabled": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disabled", "pending-activation", "unavailable-in-service-mode", "failed"]
+        },
+        "canonicalSource": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" }
+        },
+        "dependents": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" }
+        }
+      }
+    },
+    "runtimeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["active", "inactive"] },
+        "runtimeGeneration": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mode": { "const": "service" },
+        "pendingActivation": { "type": "boolean" }
+      }
+    },
+    "pluginsListResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "profileId", "revision", "activationRevision", "runtime", "plugins"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.plugins/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "profileId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "revision": { "type": "integer", "minimum": 0 },
+        "activationRevision": { "type": "integer", "minimum": 0 },
+        "runtime": { "$ref": "#/$defs/runtimeState" },
+        "plugins": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/pluginView" }
+        }
+      }
+    },
+    "pluginToggleRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pluginId"],
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "pluginId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" }
+      }
+    },
+    "pluginToggleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "schemaVersion",
+        "ok",
+        "status",
+        "action",
+        "pluginId",
+        "pendingActivation",
+        "revision",
+        "activationRevision"
+      ],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.plugin-mutation/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "applied" },
+        "action": { "type": "string", "enum": ["enable", "disable"] },
+        "pluginId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "pendingActivation": { "type": "boolean" },
+        "revision": { "type": "integer", "minimum": 0 },
+        "activationRevision": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

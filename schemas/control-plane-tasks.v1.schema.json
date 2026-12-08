@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/control-plane-tasks.v1.schema.json",
+  "title": "CordisX Control Plane Tasks v1",
+  "oneOf": [
+    { "$ref": "#/$defs/taskListResult" },
+    { "$ref": "#/$defs/taskGetResult" },
+    { "$ref": "#/$defs/taskCreateResult" },
+    { "$ref": "#/$defs/taskSendResult" },
+    { "$ref": "#/$defs/taskSteerResult" },
+    { "$ref": "#/$defs/taskInterruptResult" },
+    { "$ref": "#/$defs/taskResumeResult" },
+    { "$ref": "#/$defs/taskEventEnvelope" }
+  ],
+  "$defs": {
+    "taskId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 640,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*::[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "taskSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskId", "runtimeId", "providerId", "sessionId", "modelId", "cwd", "workspace", "state"],
+      "properties": {
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "workspace": { "$ref": "control-plane-common.v1.schema.json#/$defs/workspaceBinding" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "state": { "type": "string", "enum": ["active", "archived", "deleted", "unknown"] },
+        "turnState": { "type": "string", "enum": ["idle", "in-progress", "unknown"] },
+        "activeTurnId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "reasoningEffort": { "$ref": "control-plane-common.v1.schema.json#/$defs/reasoningEffort" },
+        "fastMode": { "type": "boolean" },
+        "createdAt": { "$ref": "control-plane-common.v1.schema.json#/$defs/timestamp" },
+        "updatedAt": { "$ref": "control-plane-common.v1.schema.json#/$defs/timestamp" }
+      }
+    },
+    "turnItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "kind": { "type": "string", "enum": ["user-message", "assistant-message", "reasoning", "tool", "unknown"] },
+        "text": { "type": "string", "maxLength": 1000000 }
+      }
+    },
+    "turnProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "items"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "state": { "type": "string", "enum": ["in-progress", "completed", "interrupted", "failed", "unknown"] },
+        "items": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": { "$ref": "#/$defs/turnItem" }
+        }
+      }
+    },
+    "taskDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskId", "runtimeId", "providerId", "sessionId", "modelId", "cwd", "workspace", "state", "turns"],
+      "properties": {
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "workspace": { "$ref": "control-plane-common.v1.schema.json#/$defs/workspaceBinding" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "state": { "type": "string", "enum": ["active", "archived", "deleted", "unknown"] },
+        "turnState": { "type": "string", "enum": ["idle", "in-progress", "unknown"] },
+        "activeTurnId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "connectionState": { "type": "string", "enum": ["ready", "resume-required"] },
+        "reasoningEffort": { "$ref": "control-plane-common.v1.schema.json#/$defs/reasoningEffort" },
+        "fastMode": { "type": "boolean" },
+        "createdAt": { "$ref": "control-plane-common.v1.schema.json#/$defs/timestamp" },
+        "updatedAt": { "$ref": "control-plane-common.v1.schema.json#/$defs/timestamp" },
+        "turns": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": { "$ref": "#/$defs/turnProjection" }
+        }
+      }
+    },
+    "taskListRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerIds": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" }
+        },
+        "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "searchTerm": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "cursor": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 500 }
+      }
+    },
+    "taskCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId"],
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "serviceId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "sshWorkspaceId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "effort": { "$ref": "control-plane-common.v1.schema.json#/$defs/reasoningEffort" },
+        "fastMode": { "type": "boolean" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    },
+    "taskSendRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "message"],
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 100000 }
+      }
+    },
+    "taskSteerRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "message"],
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 100000 }
+      }
+    },
+    "taskInterruptRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "taskResumeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" }
+      }
+    },
+    "taskListResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "tasks"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.tasks-list/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "tasks": {
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/taskSummary" }
+        },
+        "nextCursor": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "taskGetResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "task"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-detail/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "task": { "$ref": "#/$defs/taskDetail" }
+      }
+    },
+    "taskCreateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "operationId", "status", "task"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-create/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["created", "created-initial-turn-failed"] },
+        "task": { "$ref": "#/$defs/taskSummary" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "initialTurnError": { "$ref": "control-plane-common.v1.schema.json#/$defs/errorDetail" }
+      }
+    },
+    "taskSendResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "operationId", "status", "taskId", "runtimeId", "providerId", "sessionId", "turnId"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-send/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "accepted" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "taskSteerResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "operationId", "status", "taskId", "runtimeId", "providerId", "sessionId", "turnId"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-steer/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "accepted" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "taskInterruptResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "status", "taskId", "runtimeId", "providerId", "sessionId", "turnId"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-interrupt/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "interrupted" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "taskResumeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "status", "task"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-resume/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "resumed" },
+        "task": { "$ref": "#/$defs/taskSummary" }
+      }
+    },
+    "approvalProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approvalId", "kind", "state"],
+      "properties": {
+        "approvalId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "kind": { "type": "string", "enum": ["command", "file-change", "external-action", "other"] },
+        "state": { "type": "string", "enum": ["pending", "resolved"] },
+        "outcome": { "type": "string", "enum": ["approved", "denied", "expired", "cancelled"] }
+      }
+    },
+    "taskEventEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "eventId", "sequence", "observedAt", "taskId", "runtimeId", "providerId", "sessionId", "type"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.task-event/v1" },
+        "schemaVersion": { "const": 1 },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "observedAt": { "$ref": "control-plane-common.v1.schema.json#/$defs/timestamp" },
+        "taskId": { "$ref": "#/$defs/taskId" },
+        "runtimeId": { "$ref": "control-plane-common.v1.schema.json#/$defs/runtimeId" },
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "sessionId": { "$ref": "#/$defs/sessionId" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "task.snapshot",
+            "turn.started",
+            "turn.updated",
+            "turn.completed",
+            "turn.interrupted",
+            "turn.failed",
+            "approval.required",
+            "approval.resolved",
+            "heartbeat"
+          ]
+        },
+        "turnId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "task": { "$ref": "#/$defs/taskDetail" },
+        "outputText": { "type": "string", "maxLength": 1000000 },
+        "failure": { "$ref": "control-plane-common.v1.schema.json#/$defs/errorDetail" },
+        "approval": { "$ref": "#/$defs/approvalProjection" }
+      }
+    }
+  }
+}
