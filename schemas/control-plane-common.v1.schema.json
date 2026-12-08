@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/control-plane-common.v1.schema.json",
+  "title": "CordisX Control Plane Common v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "schemaVersion", "ok", "error"],
+  "properties": {
+    "contract": { "const": "cordisx.control-plane.error/v1" },
+    "schemaVersion": { "const": 1 },
+    "ok": { "const": false },
+    "error": { "$ref": "#/$defs/errorDetail" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "runtimeId": {
+      "type": "string",
+      "enum": ["codex", "claude-code", "agy", "dsh", "aiden"]
+    },
+    "reasoningEffort": {
+      "type": "string",
+      "enum": ["minimal", "low", "medium", "high", "xhigh", "max"]
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "localWorkspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "cwd"],
+      "properties": {
+        "kind": { "const": "local" },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        }
+      }
+    },
+    "sshWorkspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "workspaceId", "cwd"],
+      "properties": {
+        "kind": { "const": "ssh" },
+        "workspaceId": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "host": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "user": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cwd": {
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "^/[^\\u0000-\\u001f\\u007f]*$"
+        }
+      }
+    },
+    "workspaceBinding": {
+      "oneOf": [
+        { "$ref": "#/$defs/localWorkspace" },
+        { "$ref": "#/$defs/sshWorkspace" }
+      ]
+    },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "unauthorized",
+        "forbidden-origin",
+        "invalid-request",
+        "operation-conflict",
+        "runtime-unavailable",
+        "provider-unavailable",
+        "model-unavailable",
+        "workspace-unavailable",
+        "task-not-found",
+        "turn-not-active",
+        "turn-changed",
+        "task-busy",
+        "unsupported-operation",
+        "plugin-not-found",
+        "permission-review-required",
+        "revision-conflict",
+        "reconciliation-required",
+        "internal-error"
+      ]
+    },
+    "errorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "retryable": { "type": "boolean" },
+        "operationId": { "$ref": "#/$defs/operationId" }
+      }
+    }
+  }
+}

@@ -40,6 +40,8 @@ roles and change requirements are defined in the [maintenance rules](../rules/RE
 
 ## Agent, Session, and external services
 
+- [Unified Agent Control Plane v1](control-plane/v1.md): higher-order symmetrical Host control plane across `runtimes`, `tasks`, `providers`, and `plugins`, with `operationId` idempotency, structured error codes, and SSE task event envelopes.
+
 - [Message origin v1](message-origin-v1.md) defines an optional display-only prefix for text from different sources.
 
 - [Agent and Session runtime](agent-runtime/README.md): Agent handles, persistent

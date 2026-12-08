@@ -1,5 +1,10 @@
 # Schemas
 
+- Unified Control Plane v1: [common](control-plane-common.v1.schema.json),
+  [runtimes](control-plane-runtimes.v1.schema.json), [tasks](control-plane-tasks.v1.schema.json),
+  [providers](control-plane-providers.v1.schema.json), and [plugins](control-plane-plugins.v1.schema.json).
+  See [Unified Agent Control Plane v1](../.agents/docs/control-plane/v1.md).
+
 - Platform continuation v1: [preview request](platform-continuation-preview-request.v1.schema.json),
   [disclosure](platform-continuation-disclosure.v1.schema.json), [request](platform-continuation-request.v1.schema.json),
   [result](platform-continuation-result.v1.schema.json), and [committed events](platform-continuation-events.v1.schema.json). See

@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/control-plane-providers.v1.schema.json",
+  "title": "CordisX Control Plane Providers v1",
+  "oneOf": [
+    { "$ref": "#/$defs/providersListResult" },
+    { "$ref": "#/$defs/providersSaveResult" },
+    { "$ref": "#/$defs/providersVerifyResult" }
+  ],
+  "$defs": {
+    "protocolId": {
+      "type": "string",
+      "enum": ["anthropic-messages", "openai-responses", "openai-completions", "google-generative-ai"]
+    },
+    "modelList": {
+      "type": "array",
+      "maxItems": 512,
+      "items": { "type": "string", "minLength": 1, "maxLength": 512 }
+    },
+    "validationIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": ["self-loop-endpoint", "missing-environment-variable", "upstream-unreachable", "upstream-rejected"]
+        },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "variable": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "httpStatus": { "type": "integer", "minimum": 100, "maximum": 599 }
+      }
+    },
+    "declaredProviderView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "displayName",
+        "baseUrl",
+        "apiKeyEnv",
+        "protocols",
+        "codexModels",
+        "claudeModels",
+        "sharedModels",
+        "agyModels",
+        "dshModels",
+        "enabled",
+        "keyConfigured"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "baseUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "apiKeyEnv": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "protocols": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/protocolId" } },
+        "runtimeProtocols": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "agy": { "$ref": "#/$defs/protocolId" },
+            "dsh": { "$ref": "#/$defs/protocolId" }
+          }
+        },
+        "codexModels": { "$ref": "#/$defs/modelList" },
+        "claudeModels": { "$ref": "#/$defs/modelList" },
+        "sharedModels": { "$ref": "#/$defs/modelList" },
+        "agyModels": { "$ref": "#/$defs/modelList" },
+        "dshModels": { "$ref": "#/$defs/modelList" },
+        "enabled": { "type": "boolean" },
+        "keyConfigured": { "type": "boolean" },
+        "fixedHttpHeaderNames": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "envHttpHeaders": {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "validationIssues": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/validationIssue" }
+        }
+      }
+    },
+    "managedProviderView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "pluginId", "title", "models"],
+      "properties": {
+        "providerId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "pluginId": { "$ref": "control-plane-common.v1.schema.json#/$defs/identifier" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "models": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 512 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        }
+      }
+    },
+    "providersListResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "revision", "services", "managedProviders"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.providers/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "services": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/declaredProviderView" }
+        },
+        "managedProviders": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/managedProviderView" }
+        }
+      }
+    },
+    "providerSaveInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "baseUrl", "protocols", "codexModels", "claudeModels", "enabled"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "baseUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "protocols": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/protocolId" } },
+        "runtimeProtocols": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "agy": { "$ref": "#/$defs/protocolId" },
+            "dsh": { "$ref": "#/$defs/protocolId" }
+          }
+        },
+        "codexModels": { "$ref": "#/$defs/modelList" },
+        "claudeModels": { "$ref": "#/$defs/modelList" },
+        "sharedModels": { "$ref": "#/$defs/modelList" },
+        "agyModels": { "$ref": "#/$defs/modelList" },
+        "dshModels": { "$ref": "#/$defs/modelList" },
+        "enabled": { "type": "boolean" },
+        "apiKey": { "type": "string", "minLength": 1, "maxLength": 16384 }
+      }
+    },
+    "providersSaveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectedRevision", "services"],
+      "properties": {
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "expectedRevision": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "services": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/providerSaveInput" }
+        }
+      }
+    },
+    "providersSaveResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "status", "applies", "revision"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.providers-save/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "operationId": { "$ref": "control-plane-common.v1.schema.json#/$defs/operationId" },
+        "repeated": { "type": "boolean" },
+        "status": { "const": "applied" },
+        "applies": { "const": "app-restart" },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "providersVerifyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "probeUpstream": { "type": "boolean" }
+      }
+    },
+    "providersVerifyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "schemaVersion", "ok", "allReady", "results"],
+      "properties": {
+        "contract": { "const": "cordisx.control-plane.providers-verify/v1" },
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "allReady": { "type": "boolean" },
+        "results": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["providerId", "displayName", "enabled", "keyConfigured", "ready", "issues"],
+            "properties": {
+              "providerId": { "type": "string", "minLength": 1, "maxLength": 96 },
+              "displayName": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "enabled": { "type": "boolean" },
+              "keyConfigured": { "type": "boolean" },
+              "ready": { "type": "boolean" },
+              "issues": {
+                "type": "array",
+                "maxItems": 32,
+                "items": { "$ref": "#/$defs/validationIssue" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

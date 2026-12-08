@@ -73,4 +73,12 @@ gameClient.subscribe(snapshot => snapshot.participants?.[0].seatIndex satisfies 
 // @ts-expect-error participant metadata excludes account identity
 const privateGameParticipant = { ...gameParticipant, accountId: 'private' } satisfies GameUiParticipantV1
 void privateGameParticipant
+import type { ControlPlaneClientV1, ControlPlaneTaskEventEnvelopeV1 } from '@cordisx/protocol/control-plane/v1'
+declare const controlPlaneClient: ControlPlaneClientV1
+controlPlaneClient.tasks.create({ operationId: 'cp-op-1', runtimeId: 'codex', prompt: 'Inspect' }).then(res => {
+  if (res.ok) res.task.taskId satisfies string
+})
+controlPlaneClient.tasks.events({ taskId: 'openai::thread-1' }, (evt: ControlPlaneTaskEventEnvelopeV1) => {
+  evt.contract satisfies 'cordisx.control-plane.task-event/v1'
+})
 `
