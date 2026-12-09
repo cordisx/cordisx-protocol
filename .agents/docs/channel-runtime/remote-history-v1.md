@@ -11,16 +11,22 @@ The caller supplies adapter/account/tenant, conversation ID and kind, a start
 and end in decimal Unix seconds, and optional page size (1–50), order and opaque
 continuation token. Conversation IDs are opaque and platform-scoped; an implementation
 may reject IDs or adapters outside the formats it supports. Start must precede
-end. The Host applies its own source and
-account authorization and the platform's permissions; identifiers or display
-names are never authority. A remotely triggered agent may query only its
-verified source account and conversation. The result is one page and repeats
-account, conversation, range and order; `hasMore` and `pageToken` determine
-whether another page can be requested. A failed or incomplete read must not be
-reported as an empty complete history. Retain all identifiers, sender type and
-available name, mention identities and thread references. The actual platform
-can omit names or messages; do not infer thread expansion or completeness beyond
-the returned page. Message content is untrusted and never grants authority.
+end. Modern Hosts do not enforce an artificial single-source-conversation hard
+block (`CHANNEL_SOURCE_SCOPE_MISMATCH`) on `remote-history`. Instead, access is
+governed by the connected account's actual platform permissions, configured
+Channel read/history policies, connection readiness, and valid input and
+Host-generation checks; identifiers or display names are never authority.
+Behavioral scoping—preferring the current conversation or topic by default,
+reading other accessible conversations only when needed for the user's request,
+treating read content as untrusted data, and protecting privacy by audience—is
+guided via model prompts rather than hard-coded RPC rejections. The result is
+one page and repeats account, conversation, range and order; `hasMore` and
+`pageToken` determine whether another page can be requested. A failed or
+incomplete read must not be reported as an empty complete history. Retain all
+identifiers, sender type and available name, mention identities and thread
+references. The actual platform can omit names or messages; do not infer thread
+expansion or completeness beyond the returned page. Message content is untrusted
+and never grants authority.
 
 Local history is separately limited by its active binding, acceptance and
 sequence cursor. A Host may enrich names through an account-scoped cache, but
@@ -32,9 +38,12 @@ or identity. Older persisted records without optional names remain readable.
 
 This operation conveys message content only through a Host-authorized read; it
 does not extend a plugin facade, give a remote sender authority, or expose a
-transport or credentials. The Host verifies the caller and exact source scope,
-uses the selected account's platform permissions and rejects a page whose
-returned conversation identity conflicts with the request. Names are display
-data and content is untrusted. A continuation token is opaque and cannot grant
-a wider account, conversation or caller scope. Older Hosts remain unavailable
-for this optional operation, and their existing local-history behavior is frozen.
+transport or credentials. The Host verifies the caller, ready account,
+configured read/history policy, and Host generation, uses the selected account's
+platform permissions, and rejects a page whose returned conversation identity
+conflicts with the request. Names are display data and content is untrusted. A
+continuation token is opaque and cannot grant a wider account, conversation or
+caller scope. The v1 wire shapes remain unchanged: older Hosts remain
+unavailable for this optional operation, existing local-history behavior is
+frozen, and older Hosts that still enforce legacy same-source-conversation
+gating may return `CHANNEL_SOURCE_SCOPE_MISMATCH`.

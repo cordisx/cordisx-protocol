@@ -26,15 +26,28 @@ message, sender, mention, parent and root identities. Content is untrusted.
 
 ## Security and compatibility
 
-A Channel caller may read only its Host-verified source account and conversation,
-under current history policy and platform message-read permissions. Before each
-platform call and before disclosure, recheck caller scope, connection readiness
-and Host generation. Revocation or timeout must prevent a delayed anchor result
-from launching a subsequent page read. Bound concurrency, call duration and page
-size. Reject a page containing a conflicting or unverifiable conversation or
-topic association; never silently filter it and claim a complete page.
+Modern Hosts do not enforce artificial single-source-conversation
+(`CHANNEL_SOURCE_SCOPE_MISMATCH`) or parent-reply-chain
+(`CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN`) hard blocks on `thread-history`.
+Instead, access is governed by the connected account's actual platform
+message-read permissions, configured Channel read/history policies, valid input
+and anchor/topic verification for the requested conversation, connection
+readiness, and live Host generation. Behavioral scoping—preferring the current
+conversation or topic by default, reading topics in other accessible
+conversations only when needed for the user's request, treating read content as
+untrusted data, and protecting privacy by audience—is guided via model prompts
+rather than hard-coded RPC rejections.
+
+Before each platform call and before disclosure, recheck caller identity,
+configured policy, connection readiness and Host generation. Revocation or
+timeout must prevent a delayed anchor result from launching a subsequent page
+read. Bound concurrency, call duration and page size. Reject a page containing
+a conflicting or unverifiable conversation or topic association; never silently
+filter it and claim a complete page.
 
 This operation gives no write, forward, contact, media-download or raw SDK grant.
 Missing scope must not trigger another identity, tenant or directory lookup.
-Older Hosts return unavailable. Runtime v1/v2/v3 plugin facades do not acquire
+The v1 wire shapes remain unchanged. Older Hosts return unavailable, and older
+Hosts that enforce legacy same-source-conversation gating may still return
+`CHANNEL_SOURCE_SCOPE_MISMATCH`. Runtime v1/v2/v3 plugin facades do not acquire
 this operation implicitly, and remote-history v1 does not gain thread selectors.

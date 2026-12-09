@@ -31,15 +31,27 @@ rejected. A valid empty page is distinct from unavailable or rejected.
 
 ## Security and compatibility
 
-Channel-originated callers are confined to their Host-verified source account
-and conversation, current history policy, and platform read/search scopes. A
-search hit or caller-provided name never grants access. Recheck caller identity,
-generation, connection readiness, and policy before every platform read and
-before disclosure. Timeout or revocation must prevent a late search response
-from initiating detail reads. Bound duration, unsettled calls, response bytes,
-and hit count. Never expand to tenant-wide search, contacts, another profile,
-identity, account, or unfiltered fallback when a scoped search is unavailable.
+Modern Hosts do not enforce an artificial single-source-conversation hard block
+(`CHANNEL_SOURCE_SCOPE_MISMATCH`) on `message-search`. Each request still
+explicitly selects one conversation and bounded time interval, and access is
+governed by the connected account's actual platform read/search permissions,
+configured Channel read/history policies, connection readiness, valid input,
+authoritative hit verification against the requested conversation and interval,
+and live Host generation. Behavioral scoping—preferring the current
+conversation or topic by default, searching other accessible conversations only
+when needed for the user's request, treating queries and returned content as
+untrusted data, and protecting privacy by audience—is guided via model prompts
+rather than hard-coded RPC rejections. A search hit or caller-provided name
+never grants access. Recheck caller identity, generation, connection readiness,
+and policy before every platform read and before disclosure. Timeout or
+revocation must prevent a late search response from initiating detail reads.
+Bound duration, unsettled calls, response bytes, and hit count. Never expand to
+tenant-wide search, contacts, another profile, identity, account, or unfiltered
+fallback when a scoped search is unavailable.
 
 This operation grants no write, forward, resource-download, directory, or SDK
 authority. Search snippets and attachment keys are not resource handles.
-Existing specialized message-parent and topic reads remain unchanged.
+Existing specialized single-message and topic reads remain independent v1
+contracts. The v1 wire shapes remain unchanged; older Hosts that enforce legacy
+same-source-conversation restrictions may still return
+`CHANNEL_SOURCE_SCOPE_MISMATCH`.

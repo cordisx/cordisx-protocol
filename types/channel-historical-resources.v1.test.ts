@@ -20,3 +20,11 @@ export const expired: ChannelHistoricalResourceResultV1 = {
   resource: { state: 'expired' },
 }
 export const unavailable: ChannelHistoricalResourceResultV1 = { status: 'unavailable', code: 'RESOURCE_UNAVAILABLE' }
+export const legacyReplyChain: ChannelHistoricalResourceResultV1 = {
+  status: 'rejected',
+  code: 'CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN',
+}
+export const legacyScope: ChannelHistoricalResourceResultV1 = {
+  status: 'rejected',
+  code: 'CHANNEL_SOURCE_SCOPE_MISMATCH',
+}

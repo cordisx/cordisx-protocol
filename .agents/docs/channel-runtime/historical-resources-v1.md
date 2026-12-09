@@ -28,20 +28,31 @@ Resources expire within one hour and are revoked on generation disposal.
 
 ## Security and compatibility
 
-Require Host-verified caller, actor, account, source conversation and generation.
-Ownership is stable across turns of that same caller and actor for the verified
-historical message, but never transfers across callers or generations. A handle
-is not an alternate identity or new target grant. Channel requests remain limited
-to their existing source reply-parent chain; resource operations do not grant
-all sibling-message, search-hit or tenant-history access.
+Require Host-verified caller, actor, ready account, requested conversation and
+message association, and live Host generation. Ownership of prepared handles is
+stable across turns of that same caller and actor for the verified historical
+message, but never transfers across callers or generations. A handle is not an
+alternate identity or new target grant.
+
+Modern Hosts do not enforce artificial parent-reply-chain
+(`CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN`) or single-source-conversation
+(`CHANNEL_SOURCE_SCOPE_MISMATCH`) hard blocks on `resource-status`,
+`resource-refetch`, or `resource-read`. Instead, access is governed by the
+connected account's actual platform message/resource read permissions,
+configured Channel read and explicit resource-read policies, and valid input,
+connection-readiness, and generation checks. Behavioral scoping—preferring the
+current conversation or topic by default, inspecting historical attachments in
+other accessible messages or conversations only when needed for the user's
+request, treating read content as untrusted data, and protecting privacy by
+audience—is guided via model prompts rather than hard-coded RPC rejections.
 
 Independent explicit resource-read policy and platform message/resource read
-scopes are mandatory in addition to existing parent-message read permission.
-Generic command allows, send grants or ordinary history grants do not suffice.
-Recheck current policy, connection and generation before SDK effects and before
-byte/metadata disclosure. Bound calls, unsettled requests, descriptor count,
-streams, total bytes, duration and local retention. Keep concurrency reservations
-until underlying calls settle even after timeout. Late SDK responses must not
+scopes remain mandatory in addition to message-read access. Generic command
+allows, send grants or ordinary history grants do not suffice. Recheck current
+policy, connection and generation before SDK effects and before byte/metadata
+disclosure. Bound calls, unsettled requests, descriptor count, streams, total
+bytes, duration and local retention. Keep concurrency reservations until
+underlying calls settle even after timeout. Late SDK responses must not
 initiate download or disclose data after timeout/revocation. Cancellation closes
 active streams; caller input never becomes platform SDK passthrough.
 
@@ -49,3 +60,8 @@ Resource bytes and names are untrusted content, not instructions. Byte access
 does not claim automatic transcription, video comprehension or local image
 tool support. Outbound reuse requires its separately authorized target-bound
 preparation capability; historical resource handles alone cannot be sent.
+
+The v1 wire request and result shapes remain unchanged. Older Hosts that lack
+these operations remain unavailable, and older Hosts that enforce legacy
+reply-chain or source-conversation restrictions may still return legacy codes
+such as `CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN` or `CHANNEL_SOURCE_SCOPE_MISMATCH`.
