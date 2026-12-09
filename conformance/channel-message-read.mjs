@@ -20,5 +20,7 @@ assert.equal(
   true,
 )
 assert.equal(result({ status: 'unavailable', code: 'CHANNEL_MESSAGE_READ_FAILED' }), true)
+assert.equal(result({ status: 'rejected', code: 'CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN' }), true)
+assert.equal(result({ status: 'rejected', code: 'CHANNEL_SOURCE_SCOPE_MISMATCH' }), true)
 assert.equal(result({ status: 'ok', message: {} }), false)
 assert.equal(result({ status: 'ok', message: { messageId: 'om_parent', secret: 'not-allowed' } }), false)

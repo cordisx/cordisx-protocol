@@ -17,7 +17,11 @@ const page: ChannelRemoteHistoryResultV1 = {
   hasMore: false,
   messages: [],
 }
-void page
+const legacyScope: ChannelRemoteHistoryResultV1 = {
+  status: 'rejected',
+  code: 'CHANNEL_SOURCE_SCOPE_MISMATCH',
+}
+void [page, legacyScope]
 // @ts-expect-error The account and time bounds are required.
 const invalid: ChannelRemoteHistoryRequestV1 = { conversationId: 'oc_chat', kind: 'group' }
 void invalid

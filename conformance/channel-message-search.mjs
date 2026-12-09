@@ -48,6 +48,7 @@ assert.equal(result({ ...page, hasMore: true, pageToken: 'next' }), true)
 assert.equal(result({ ...page, messageIds: ['om_hit'] }), false)
 assert.equal(result({ ...page, messages: [{ mentions: [] }] }), false)
 assert.equal(result({ status: 'unavailable', code: 'CHANNEL_SEARCH_DETAIL_UNAVAILABLE' }), true)
+assert.equal(result({ status: 'rejected', code: 'CHANNEL_SOURCE_SCOPE_MISMATCH' }), true)
 
 const verifiedPage = (input, hits) => {
   if (BigInt(input.startTime) >= BigInt(input.endTime)) return false

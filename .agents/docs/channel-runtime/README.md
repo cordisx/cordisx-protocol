@@ -515,15 +515,29 @@ See [task settings v1 / Manager v12](task-settings-v1.md) for scoped model defau
 See [task settings v2](task-settings-v2.md) for runtime-aware selections, scope inheritance, authorization and downgrade behavior.
 See [Provider continuation v1](provider-continuation-v1.md) for explicitly authorized history-preserving continuation into a new session.
 
-See [remote history v1](remote-history-v1.md) for optional bounded remote reads, identity preservation and source authorization.
-See [thread history v1](thread-history-v1.md) for independent topic pagination and verified anchor scope.
+Across the optional Channel read operations (`message-get`,
+`resource-status`/`resource-refetch`/`resource-read`, `remote-history`,
+`thread-history`, and `message-search`), modern Hosts do not enforce artificial
+parent-reply-chain (`CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN`) or
+single-source-conversation (`CHANNEL_SOURCE_SCOPE_MISMATCH`) hard blocks.
+Instead, access is governed by the connected account's actual platform
+permissions, configured Channel read/resource policies, and valid
+input/generation checks, while behavioral scoping (preferring the current
+conversation/topic by default, reading other accessible chats/messages only
+when needed for the user's request, treating read content as untrusted data,
+and protecting privacy by audience) is guided via model prompts. V1 wire shapes
+remain unchanged; older Hosts may still return legacy codes such as
+`CHANNEL_MESSAGE_NOT_IN_REPLY_CHAIN` or `CHANNEL_SOURCE_SCOPE_MISMATCH`.
+
+See [remote history v1](remote-history-v1.md) for optional bounded remote reads, identity preservation, and account/policy authorization.
+See [thread history v1](thread-history-v1.md) for independent topic pagination and verified anchor/topic association.
 See [message search v1](message-search-v1.md) for conversation/time-bounded search and authoritative hit verification.
 
-See [historical resources v1](historical-resources-v1.md) for source-verified status, preparation and bounded byte consumption with independent resource-read authority.
+See [historical resources v1](historical-resources-v1.md) for account- and policy-authorized status, preparation and bounded byte consumption with independent resource-read authority.
 
 See [typed outbound v3](outbound-v3.md) for links, prepared image nodes, language-tagged code and the standalone inline-code layout limitation.
 
-See [message read v1](message-read-v1.md) for source-scoped lookup of reply ancestors.
+See [message read v1](message-read-v1.md) for account- and policy-authorized single-message lookup with model-guided scoping.
 
 See [Channel Manager v13 creation defaults](manager-v13-creation-defaults.md) for the separate sparse Channel overlay and frozen-form compatibility.
 
