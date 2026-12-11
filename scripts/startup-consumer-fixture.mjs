@@ -1,5 +1,7 @@
-export const startupConsumerFixture =
-  `import type { StartupObserverV1, StartupCatalogReportV1 } from '@cordisx/protocol/startup/v1'
+import { staticContributionsV17ConsumerFixture } from './static-contributions-v17-consumer-fixture.mjs'
+
+export const startupConsumerFixture = staticContributionsV17ConsumerFixture
+  + `import type { StartupObserverV1, StartupCatalogReportV1 } from '@cordisx/protocol/startup/v1'
 import type { StartupManagedServiceNodeModuleV1 } from '@cordisx/protocol/startup-runtime/v1'
 import type { PluginRuntimeManifestV15 } from '@cordisx/protocol/plugin-manifest/v15'
 import type { PluginRuntimePackageV15 } from '@cordisx/protocol/plugin-package/v15'

@@ -271,6 +271,9 @@
     "channel-runtime.v4.d.ts",
     "channel-outbound.v3.test.ts",
     "control-plane.v1.d.ts",
-    "control-plane.v1.test.ts"
+    "control-plane.v1.test.ts",
+    "plugin-manifest.v17.d.ts",
+    "plugin-package.v17.d.ts",
+    "plugin-manifest.v17.test.ts"
   ]
 }

@@ -762,6 +762,14 @@ The [Channel configuration v2](channel-service-config.v2.schema.json) successor 
 optional existing startup. `plugin-package.v16` adds its separately digested
 manifest reference. See [Channel exact-request](../.agents/docs/platform-capabilities/channel-exact-request-v16.md).
 
+## Static UI contributions v17
+
+`plugin-manifest.v17` adds an optional top-level `contributions` object for
+static `activation`, `managerNavigation`, and `routes` hints while preserving
+all v16 fields and `additionalProperties: false` strictness. `plugin-package.v17`
+adds its separately digested manifest reference. See
+[Manifest v17](../.agents/docs/manifests/v17.md).
+
 - [Manager content navigation v6](manager-content-navigation.v6.schema.json) and [projection v5](manager-content-projection.v5.schema.json) add generic record status/count summaries.
 
 Channel workflow schemas: `channel-conversation-policy.v3`, its readback, `channel-manager-binding-page.v2`, `chat-execution-settings.v1`, `chat-execution-readback.v1`, `plugin-documents.v1` and `plugin-document-readback.v1`.

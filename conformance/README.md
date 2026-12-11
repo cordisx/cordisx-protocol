@@ -385,6 +385,10 @@ identity branches, their predecessor rejection and bounded image validation.
 `channel-exact-request-v16.mjs` checks Channel write markers, predecessor
 rejection, concrete permission scopes and the separately digested v16 package.
 
+`plugin-manifest-v17.mjs` checks optional static `contributions` (`activation`,
+`managerNavigation`, `routes`), closed enums, strictness, predecessor v16
+rejection, and the separately digested v17 package.
+
 - `node conformance/manager-content-navigation-v6.mjs` checks identity/status/count summaries and frozen predecessor documents.
 
 `channel-workflow.mjs` validates execution/readback shapes, frozen policy boundaries, new commands, documentation and Manager v9 exports.
