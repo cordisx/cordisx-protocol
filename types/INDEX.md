@@ -257,6 +257,8 @@ and explicitly select identity-bearing snapshots.
 
 | `plugin-manifest/v16` | [plugin-manifest.v16.d.ts](plugin-manifest.v16.d.ts) | [Channel exact-request writes](../.agents/docs/platform-capabilities/channel-exact-request-v16.md) |
 | `plugin-package/v16` | [plugin-package.v16.d.ts](plugin-package.v16.d.ts) | [Channel manifest v16 packaging](../.agents/docs/platform-capabilities/channel-exact-request-v16.md) |
+| `plugin-manifest/v17` | [plugin-manifest.v17.d.ts](plugin-manifest.v17.d.ts) | [Static UI, route, and activation contributions](../.agents/docs/manifests/v17.md) |
+| `plugin-package/v17` | [plugin-package.v17.d.ts](plugin-package.v17.d.ts) | [Manifest v17 packaging](../.agents/docs/manifests/v17.md) |
 
 - [Manager content navigation v6](manager-content-navigation.v6.d.ts): account identity, statuses and counts before tabs.
 - [Channel Manager v8](channel-manager.v8.d.ts): one Host-owned connection configuration and optional-secret form.

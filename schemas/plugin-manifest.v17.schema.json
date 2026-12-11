@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/plugin-manifest.v17.schema.json",
+  "title": "CordisX Runtime Plugin Manifest v17",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "id", "capabilities", "services"],
+  "properties": {
+    "$schema": {
+      "const": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/plugin-manifest.v17.schema.json"
+    },
+    "schemaVersion": { "const": 17 },
+    "id": { "$ref": "plugin-manifest.v16.schema.json#/properties/id" },
+    "name": { "$ref": "plugin-manifest.v16.schema.json#/properties/name" },
+    "capabilities": { "$ref": "plugin-manifest.v16.schema.json#/properties/capabilities" },
+    "services": { "$ref": "plugin-manifest.v16.schema.json#/properties/services" },
+    "startup": { "$ref": "plugin-manifest.v16.schema.json#/properties/startup" },
+    "contributions": { "$ref": "#/$defs/contributions" }
+  },
+  "$defs": {
+    "activationPolicy": {
+      "enum": ["on-route", "on-startup", "on-idle"]
+    },
+    "localizedString": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "maxLength": 48
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      ]
+    },
+    "managerNavigationContribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "route", "title"],
+      "properties": {
+        "id": { "$ref": "ui-common.v1.schema.json#/$defs/localId" },
+        "group": {
+          "enum": ["before-settings", "after-settings"]
+        },
+        "navigationGroup": {
+          "$ref": "manager-settings-navigation-groups.v2.schema.json#/$defs/groupId"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "route": {
+          "$ref": "surface-contribution.v6.schema.json#/$defs/sameOwnerRouteReference"
+        },
+        "title": { "$ref": "#/$defs/localizedString" },
+        "pageTitle": { "$ref": "#/$defs/localizedString" },
+        "icon": { "$ref": "ui-common.v1.schema.json#/$defs/hostIconToken" },
+        "contentInset": {
+          "enum": ["standard", "none"]
+        }
+      }
+    },
+    "routeContribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": { "$ref": "ui-common.v1.schema.json#/$defs/localId" },
+        "path": { "$ref": "route.v2.schema.json#/properties/path" },
+        "page": { "$ref": "ui-common.v1.schema.json#/$defs/reference" },
+        "outlet": {
+          "enum": [
+            "manager.content",
+            "manager.settings.content",
+            "main",
+            "session.content",
+            "app"
+          ]
+        },
+        "title": { "$ref": "#/$defs/localizedString" }
+      }
+    },
+    "contributions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation": { "$ref": "#/$defs/activationPolicy" },
+        "managerNavigation": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/managerNavigationContribution" }
+        },
+        "routes": {
+          "type": "array",
+          "maxItems": 128,
+          "items": { "$ref": "#/$defs/routeContribution" }
+        }
+      }
+    }
+  }
+}

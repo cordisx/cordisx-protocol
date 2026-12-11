@@ -183,3 +183,10 @@ definition, health/authentication and native publication v1 wire are reused.
 
 [Channel exact-request declarations](../platform-capabilities/channel-exact-request-v16.md)
 add optional, Host-materialized account/binding writes. V1-v15 remain frozen.
+
+## Runtime and package manifest v17
+
+[Static UI, route, and activation contributions](./v17.md) add an optional
+top-level `contributions` object (`activation`, `managerNavigation`, and
+`routes`) to `plugin-manifest.v17` and add its separately digested reference to
+`plugin-package.v17`. V1-v16 remain frozen.
