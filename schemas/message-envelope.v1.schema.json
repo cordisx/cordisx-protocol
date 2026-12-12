@@ -109,6 +109,11 @@
       "minLength": 1,
       "maxLength": 512
     },
+    "string4096": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
     "originIdentity": {
       "type": "object",
       "propertyNames": {
@@ -207,6 +212,9 @@
         },
         "role": {
           "$ref": "#/$defs/string120"
+        },
+        "avatarUrl": {
+          "$ref": "#/$defs/string4096"
         },
         "mentionedBot": {
           "type": "boolean"
