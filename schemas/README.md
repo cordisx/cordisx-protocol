@@ -1,5 +1,7 @@
 # Schemas
 
+- [Message envelope v1](message-envelope.v1.schema.json): untrusted display-only `@cordisx/message/2 ` header schema with prototype-key rejection and bounded fields; see [Message envelope v1](../.agents/docs/message-envelope-v1.md).
+
 - Unified Control Plane v1: [common](control-plane-common.v1.schema.json),
   [runtimes](control-plane-runtimes.v1.schema.json), [tasks](control-plane-tasks.v1.schema.json),
   [providers](control-plane-providers.v1.schema.json), and [plugins](control-plane-plugins.v1.schema.json).

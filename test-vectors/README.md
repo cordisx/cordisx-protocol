@@ -1,5 +1,7 @@
 # Test Vectors
 
+- [Message envelope v1](message-envelope.v1.json) covers `@cordisx/message/2 ` envelope kinds, exact-length context fencing, `@cordisx/message/1 ` delegation, plain fallback, and fail-closed rejection vectors.
+
 - [Turn files](platform-turn-files.v1.json) and [history activity](platform-history-activity.v1.json) illustrate bounded input and optional task-history metadata.
 
 - `channel-historical-resources.v1.json` contains source-selected resource byte request and ready/chunk result examples; it grants no Host acquisition or platform permission.
