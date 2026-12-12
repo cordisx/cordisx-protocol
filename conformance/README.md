@@ -1,5 +1,7 @@
 # Conformance
 
+- `node conformance/message-envelope.mjs` checks `message-envelope.v1.schema.json`, `@cordisx/message/2 ` wire formatting and parsing, 16,384-code-unit header bounds, prototype-key and unsafe-character rejection, `@cordisx/message/1 ` delegation, `appendEnvelopeContext`, and `redactEnvelopeContext`.
+
 - `node conformance/control-plane.mjs` checks the five `control-plane/v1` domain schemas (`common`, `runtimes`, `tasks`, `providers`, `plugins`), `operationId` bounds, structured error codes, secret-free provider readback, and SSE task event envelopes. Host loopback enforcement and multi-runtime execution require Host integration tests.
 
 - `node conformance/platform-image-submission-attempt.mjs` checks model-feature

@@ -1,0 +1,635 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/message-envelope.v1.schema.json",
+  "title": "CordisX message envelope header v1",
+  "description": "Untrusted display-only structured message envelope header for the @cordisx/message/2 wire format. The wire grammar additionally bounds header line UTF-16 length (<= 16384), rejects unsafe display characters, and enforces exact-length context fencing.",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "#/$defs/safePropertyName"
+  },
+  "required": [
+    "v",
+    "kind"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "channel-incoming",
+        "channel-reaction",
+        "host-notice",
+        "agent-delegated",
+        "continuation",
+        "chatroom-assignment",
+        "origin-tagged",
+        "custom"
+      ]
+    },
+    "customKind": {
+      "$ref": "#/$defs/string120"
+    },
+    "contextLength": {
+      "$ref": "#/$defs/nonNegInt"
+    },
+    "operationId": {
+      "$ref": "#/$defs/string256"
+    },
+    "receivedAt": {
+      "$ref": "#/$defs/string64"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "quoted": {
+      "$ref": "#/$defs/quoted"
+    },
+    "mentions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/mention"
+      }
+    },
+    "notice": {
+      "$ref": "#/$defs/notice"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "details": {
+      "$ref": "#/$defs/details"
+    }
+  },
+  "$defs": {
+    "safePropertyName": {
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "nonNegInt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "string64": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "string120": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "string160": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "string256": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "string512": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "originIdentity": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/string160"
+        },
+        "label": {
+          "$ref": "#/$defs/string160"
+        }
+      }
+    },
+    "originMetadata": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/originIdentity"
+        },
+        "sender": {
+          "$ref": "#/$defs/originIdentity"
+        },
+        "chat": {
+          "$ref": "#/$defs/originIdentity"
+        }
+      }
+    },
+    "channelSource": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "adapterId"
+      ],
+      "properties": {
+        "adapterId": {
+          "$ref": "#/$defs/string160"
+        },
+        "platform": {
+          "$ref": "#/$defs/string160"
+        },
+        "accountId": {
+          "$ref": "#/$defs/string160"
+        },
+        "tenantId": {
+          "$ref": "#/$defs/string160"
+        },
+        "conversationId": {
+          "$ref": "#/$defs/string256"
+        },
+        "conversationKind": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "group",
+            "thread",
+            "unknown"
+          ]
+        },
+        "conversationName": {
+          "$ref": "#/$defs/string256"
+        },
+        "threadId": {
+          "$ref": "#/$defs/string256"
+        },
+        "messageId": {
+          "$ref": "#/$defs/string256"
+        },
+        "eventId": {
+          "$ref": "#/$defs/string256"
+        }
+      }
+    },
+    "sender": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/string256"
+        },
+        "name": {
+          "$ref": "#/$defs/string256"
+        },
+        "role": {
+          "$ref": "#/$defs/string120"
+        },
+        "mentionedBot": {
+          "type": "boolean"
+        }
+      }
+    },
+    "originSession": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "sessionId"
+      ],
+      "properties": {
+        "runtimeId": {
+          "$ref": "#/$defs/string120"
+        },
+        "providerId": {
+          "$ref": "#/$defs/string120"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/string256"
+        },
+        "turnId": {
+          "$ref": "#/$defs/string256"
+        },
+        "label": {
+          "$ref": "#/$defs/string256"
+        }
+      }
+    },
+    "chatroomSource": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "roomId"
+      ],
+      "properties": {
+        "roomId": {
+          "$ref": "#/$defs/string256"
+        },
+        "memberId": {
+          "$ref": "#/$defs/string256"
+        },
+        "label": {
+          "$ref": "#/$defs/string256"
+        },
+        "role": {
+          "$ref": "#/$defs/string120"
+        },
+        "runId": {
+          "$ref": "#/$defs/string256"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/channelSource"
+        },
+        "sender": {
+          "$ref": "#/$defs/sender"
+        },
+        "originSession": {
+          "$ref": "#/$defs/originSession"
+        },
+        "chatroom": {
+          "$ref": "#/$defs/chatroomSource"
+        },
+        "origin": {
+          "$ref": "#/$defs/originMetadata"
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/string256"
+        },
+        "path": {
+          "$ref": "#/$defs/string512"
+        },
+        "mediaType": {
+          "$ref": "#/$defs/string160"
+        },
+        "size": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "file",
+            "audio",
+            "video",
+            "reference"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "unavailable"
+          ]
+        }
+      }
+    },
+    "quoted": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/string256"
+        },
+        "parentId": {
+          "$ref": "#/$defs/string256"
+        },
+        "senderId": {
+          "$ref": "#/$defs/string256"
+        },
+        "senderName": {
+          "$ref": "#/$defs/string256"
+        },
+        "excerpt": {
+          "$ref": "#/$defs/string512"
+        },
+        "sentAt": {
+          "$ref": "#/$defs/string64"
+        }
+      }
+    },
+    "mention": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/string256"
+        },
+        "name": {
+          "$ref": "#/$defs/string256"
+        },
+        "key": {
+          "$ref": "#/$defs/string120"
+        }
+      }
+    },
+    "notice": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/string120"
+        },
+        "reminder": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "finishSeconds": {
+          "$ref": "#/$defs/nonNegInt"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/string256"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/string512"
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "info",
+            "warning"
+          ]
+        }
+      }
+    },
+    "channelConfigDetails": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "autoReplyEnabled": {
+          "type": "boolean"
+        },
+        "replyMode": {
+          "$ref": "#/$defs/string120"
+        },
+        "fallbackMode": {
+          "$ref": "#/$defs/string120"
+        },
+        "routingPolicy": {
+          "$ref": "#/$defs/string256"
+        },
+        "profile": {
+          "$ref": "#/$defs/string160"
+        }
+      }
+    },
+    "personaDetails": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "personaId": {
+          "$ref": "#/$defs/string160"
+        },
+        "name": {
+          "$ref": "#/$defs/string160"
+        },
+        "revision": {
+          "$ref": "#/$defs/string120"
+        },
+        "styleSummary": {
+          "$ref": "#/$defs/string512"
+        }
+      }
+    },
+    "memoryRecord": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/string160"
+        },
+        "title": {
+          "$ref": "#/$defs/string256"
+        },
+        "kind": {
+          "$ref": "#/$defs/string120"
+        }
+      }
+    },
+    "memoryDetails": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/string120"
+        },
+        "status": {
+          "$ref": "#/$defs/string120"
+        },
+        "audience": {
+          "$ref": "#/$defs/string120"
+        },
+        "recordCount": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "records": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/memoryRecord"
+          }
+        }
+      }
+    },
+    "continuationDetails": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/string120"
+        },
+        "sourceSessionId": {
+          "$ref": "#/$defs/string256"
+        },
+        "sourceRuntime": {
+          "$ref": "#/$defs/string120"
+        },
+        "goal": {
+          "$ref": "#/$defs/string512"
+        },
+        "remaining": {
+          "$ref": "#/$defs/string512"
+        }
+      }
+    },
+    "reactionDetails": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "action",
+        "emojiType"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/string120"
+        },
+        "emojiType": {
+          "$ref": "#/$defs/string120"
+        },
+        "targetMessageId": {
+          "$ref": "#/$defs/string256"
+        },
+        "targetExcerpt": {
+          "$ref": "#/$defs/string512"
+        }
+      }
+    },
+    "detailEntry": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/string120"
+        },
+        "value": {
+          "$ref": "#/$defs/string512"
+        },
+        "mono": {
+          "type": "boolean"
+        }
+      }
+    },
+    "detailSection": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "required": [
+        "id",
+        "title",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/string120"
+        },
+        "title": {
+          "$ref": "#/$defs/string160"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/detailEntry"
+          }
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "properties": {
+        "channelConfig": {
+          "$ref": "#/$defs/channelConfigDetails"
+        },
+        "persona": {
+          "$ref": "#/$defs/personaDetails"
+        },
+        "memory": {
+          "$ref": "#/$defs/memoryDetails"
+        },
+        "continuation": {
+          "$ref": "#/$defs/continuationDetails"
+        },
+        "reaction": {
+          "$ref": "#/$defs/reactionDetails"
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/detailSection"
+          }
+        }
+      }
+    }
+  }
+}

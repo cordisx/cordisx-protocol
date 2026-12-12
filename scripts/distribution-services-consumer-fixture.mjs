@@ -81,4 +81,12 @@ controlPlaneClient.tasks.create({ operationId: 'cp-op-1', runtimeId: 'codex', pr
 controlPlaneClient.tasks.events({ taskId: 'openai::thread-1' }, (evt: ControlPlaneTaskEventEnvelopeV1) => {
   evt.contract satisfies 'cordisx.control-plane.task-event/v1'
 })
+import { appendEnvelopeContext, formatMessageEnvelope, parseMessageEnvelope, redactEnvelopeContext, type MessageEnvelopeHeaderV1 } from '@cordisx/protocol/message-envelope/v1'
+const envelopeWire = formatMessageEnvelope({ header: { kind: 'host-notice', notice: { code: 'progress', reminder: 1 } }, context: 'progressToken:"secret"' })
+const envelopeExtended = appendEnvelopeContext(envelopeWire, '--context 0123456789abcdef')
+const envelopeParsed = parseMessageEnvelope(envelopeExtended)
+if (envelopeParsed.version === 2) {
+  envelopeParsed.header satisfies MessageEnvelopeHeaderV1
+  redactEnvelopeContext(envelopeParsed.context) satisfies string
+}
 `

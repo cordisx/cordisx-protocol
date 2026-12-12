@@ -43,6 +43,7 @@ roles and change requirements are defined in the [maintenance rules](../rules/RE
 - [Unified Agent Control Plane v1](control-plane/v1.md): higher-order symmetrical Host control plane across `runtimes`, `tasks`, `providers`, and `plugins`, with `operationId` idempotency, structured error codes, and SSE task event envelopes.
 
 - [Message origin v1](message-origin-v1.md) defines an optional display-only prefix for text from different sources.
+- [Message envelope v1](message-envelope-v1.md) defines the `@cordisx/message/2 ` structured message envelope with exact-length context fencing, fail-closed parsing, `@cordisx/message/1 ` delegation, and context redaction.
 
 - [Agent and Session runtime](agent-runtime/README.md): Agent handles, persistent
   SessionEvent facts, approvals, and the versioned admission entrypoints.
