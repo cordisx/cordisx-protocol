@@ -96,6 +96,7 @@ const senderSpec = {
   id: { parse: str(256) },
   name: { parse: str(256) },
   role: { parse: str(120) },
+  avatarUrl: { parse: str(4096) },
   mentionedBot: { parse: bool },
 }
 const originSessionSpec = {

@@ -148,3 +148,26 @@ assert.equal(
 )
 assert.equal(redactEnvelopeContext(redacted), redacted)
 assert.throws(() => redactEnvelopeContext(null), TypeError)
+
+// Optional source.sender.avatarUrl round-trips and enforces 4096-char upper bound.
+const avatarWire = formatMessageEnvelope({
+  header: {
+    kind: 'channel-incoming',
+    source: {
+      channel: { adapterId: 'feishu' },
+      sender: { id: 'ou_1', name: 'Alice', avatarUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+    },
+  },
+  body: 'hi',
+})
+const avatarParsed = parseMessageEnvelope(avatarWire)
+assert.equal(avatarParsed.version, 2)
+assert.equal(avatarParsed.header.source?.sender?.avatarUrl, 'data:image/png;base64,iVBORw0KGgo=')
+assert.ok(schema(avatarParsed.header), JSON.stringify(schema.errors))
+assert.throws(() =>
+  formatMessageEnvelope({
+    header: {
+      kind: 'channel-incoming',
+      source: { sender: { id: 'ou_1', avatarUrl: 'a'.repeat(4097) } },
+    },
+  }), TypeError)

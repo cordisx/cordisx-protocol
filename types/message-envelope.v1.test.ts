@@ -36,6 +36,7 @@ const channelHeader = {
     sender: {
       id: 'ou_1',
       name: 'Alice',
+      avatarUrl: 'data:image/png;base64,iVBORw0KGgo=',
       mentionedBot: false,
     },
   },
