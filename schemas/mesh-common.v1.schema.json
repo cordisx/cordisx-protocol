@@ -1,0 +1,649 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/mesh-common.v1.schema.json",
+  "title": "CordisX Mesh Common v1",
+  "description": "Shared normative definitions for @cordisx/protocol/mesh/v1: node identities, capabilities, descriptors, selectors, principal assertions, version vectors, rollout policies, observed state, and reconcile failure events.",
+  "$defs": {
+    "safePropertyName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "safeRecord": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/safePropertyName"
+      },
+      "additionalProperties": true
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S"
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^node_[0-9a-f]{24}$",
+      "description": "Deterministic node identifier: 'node_' + sha256(rawEd25519PublicKey).slice(0, 24)."
+    },
+    "meshId": {
+      "type": "string",
+      "pattern": "^mesh_[A-Za-z0-9_-]{8,64}$",
+      "description": "Cluster mesh identifier."
+    },
+    "ed25519PublicKey": {
+      "type": "string",
+      "pattern": "^ed25519:[A-Za-z0-9+/=_-]{32,128}$",
+      "description": "Ed25519 public key encoded as 'ed25519:<base64>'."
+    },
+    "ed25519Signature": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 256,
+      "pattern": "^(ed25519:)?[A-Za-z0-9+/=_-]{40,248}$",
+      "description": "Base64-encoded Ed25519 signature (optionally prefixed with 'ed25519:')."
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hlc": {
+      "type": "string",
+      "pattern": "^[0-9]{13}:[0-9]{4}:node_[0-9a-f]{24}$",
+      "description": "Hybrid Logical Clock timestamp: '<wallMs-13digits>:<logical-4digits>:<nodeId>'."
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._~+/-]{8,128}$"
+    },
+    "groupName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "os": {
+      "type": "string",
+      "enum": [
+        "darwin",
+        "linux",
+        "win32"
+      ]
+    },
+    "arch": {
+      "type": "string",
+      "enum": [
+        "arm64",
+        "x64"
+      ]
+    },
+    "runtimeId": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude-code",
+        "agy",
+        "dsh",
+        "aiden",
+        "cli-proxy-api"
+      ]
+    },
+    "transport": {
+      "type": "string",
+      "enum": [
+        "https",
+        "lan-http",
+        "tailscale",
+        "ssh-tunnel"
+      ]
+    },
+    "nodeHealth": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "degraded",
+        "draining",
+        "reconciling",
+        "offline"
+      ]
+    },
+    "installedRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "version",
+        "available"
+      ],
+      "properties": {
+        "runtime": {
+          "$ref": "#/$defs/runtimeId"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nodeCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "hasDesktopUi",
+        "installedRuntimes",
+        "supportedTransports"
+      ],
+      "properties": {
+        "os": {
+          "$ref": "#/$defs/os"
+        },
+        "arch": {
+          "$ref": "#/$defs/arch"
+        },
+        "hasDesktopUi": {
+          "type": "boolean"
+        },
+        "installedRuntimes": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/installedRuntime"
+          }
+        },
+        "supportedTransports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/transport"
+          }
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport",
+        "url",
+        "priority"
+      ],
+      "properties": {
+        "transport": {
+          "$ref": "#/$defs/transport"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(https?|wss?|ssh)://\\S+$"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    },
+    "nodeDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "meshId",
+        "nodeId",
+        "displayName",
+        "publicKey",
+        "cordisxVersion",
+        "groups",
+        "tags",
+        "capabilities",
+        "endpoints",
+        "activeSessionCount",
+        "health",
+        "observedStateHash",
+        "lastSeenHlc"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "meshId": {
+          "$ref": "#/$defs/meshId"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "displayName": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "publicKey": {
+          "$ref": "#/$defs/ed25519PublicKey"
+        },
+        "cordisxVersion": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "groups": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/groupName"
+          }
+        },
+        "tags": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/safePropertyName"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "capabilities": {
+          "$ref": "#/$defs/nodeCapabilities"
+        },
+        "endpoints": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/endpoint"
+          }
+        },
+        "activeSessionCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "health": {
+          "$ref": "#/$defs/nodeHealth"
+        },
+        "observedStateHash": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "lastSeenHlc": {
+          "$ref": "#/$defs/hlc"
+        }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "os": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/os"
+          }
+        },
+        "arch": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/arch"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/groupName"
+          }
+        },
+        "requiresDesktopUi": {
+          "type": "boolean"
+        }
+      }
+    },
+    "guestScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shareId",
+        "providerId",
+        "remoteSessionId",
+        "allowLiveStream"
+      ],
+      "properties": {
+        "shareId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "remoteSessionId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "allowLiveStream": {
+          "type": "boolean"
+        }
+      }
+    },
+    "principalAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "meshId",
+        "originNodeId",
+        "principalKind",
+        "role",
+        "issuedAtMs",
+        "expiresAtMs",
+        "originSignature"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "meshId": {
+          "$ref": "#/$defs/meshId"
+        },
+        "originNodeId": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "principalKind": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "member",
+            "guest"
+          ]
+        },
+        "accountId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "member",
+            "viewer"
+          ]
+        },
+        "guestScope": {
+          "$ref": "#/$defs/guestScope"
+        },
+        "issuedAtMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expiresAtMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "originSignature": {
+          "$ref": "#/$defs/ed25519Signature"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "principalKind": {
+                "const": "owner"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "role": {
+                "const": "admin"
+              },
+              "guestScope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "principalKind": {
+                "const": "member"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "accountId"
+            ],
+            "properties": {
+              "accountId": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "role": {
+                "enum": [
+                  "admin",
+                  "member",
+                  "viewer"
+                ]
+              },
+              "guestScope": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "principalKind": {
+                "const": "guest"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "guestScope"
+            ],
+            "properties": {
+              "guestScope": {
+                "$ref": "#/$defs/guestScope"
+              },
+              "role": {
+                "const": "viewer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "requestSignaturePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "pathAndQuery",
+        "bodySha256",
+        "hlc",
+        "nonce"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD",
+            "OPTIONS"
+          ]
+        },
+        "pathAndQuery": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/[^\\r\\n]*$"
+        },
+        "bodySha256": {
+          "$ref": "#/$defs/sha256Hex"
+        },
+        "hlc": {
+          "$ref": "#/$defs/hlc"
+        },
+        "nonce": {
+          "$ref": "#/$defs/nonce"
+        }
+      }
+    },
+    "versionVector": {
+      "type": "object",
+      "maxProperties": 1024,
+      "propertyNames": {
+        "$ref": "#/$defs/nodeId"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "rolloutStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group",
+        "minBakeMs"
+      ],
+      "properties": {
+        "group": {
+          "$ref": "#/$defs/groupName"
+        },
+        "minBakeMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rolloutPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stages",
+        "haltOnFailure"
+      ],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/rolloutStage"
+          }
+        },
+        "haltOnFailure": {
+          "type": "boolean"
+        }
+      }
+    },
+    "reconcileStatus": {
+      "type": "string",
+      "enum": [
+        "in-sync",
+        "drifted",
+        "waiting-canary",
+        "deferred-active-sessions",
+        "reconciling",
+        "failed-rolled-back",
+        "skipped-unsupported"
+      ]
+    },
+    "reconcileFailureEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "meshId",
+        "nodeId",
+        "component",
+        "targetVersion",
+        "previousVersion",
+        "rolledBack",
+        "reason",
+        "hlc",
+        "signature"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "meshId": {
+          "$ref": "#/$defs/meshId"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "component": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "id"
+          ],
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "core",
+                "runtimes",
+                "plugins",
+                "modelServices"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "targetVersion": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "previousVersion": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "rolledBack": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "\\S"
+        },
+        "diagnosticCode": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "hlc": {
+          "$ref": "#/$defs/hlc"
+        },
+        "signature": {
+          "$ref": "#/$defs/ed25519Signature"
+        }
+      }
+    }
+  }
+}

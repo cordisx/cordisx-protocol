@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/mesh-desired-state.v1.schema.json",
+  "title": "CordisX Mesh Desired State v1",
+  "description": "Unified 4-object declarative desired-state schemas (core, runtimes, plugins, modelServices), 4-layer config scoping, local-only fence declaration, and signed causal patches for @cordisx/protocol/mesh/v1.",
+  "$defs": {
+    "configScope": {
+      "type": "string",
+      "pattern": "^(mesh-default|group:[a-z0-9][a-z0-9._-]{0,63}|node:node_[0-9a-f]{24})$",
+      "description": "Replicated desired-state scope: Layer 1 'mesh-default', Layer 2 'group:<name>', or Layer 3 'node:<nodeId>'. Layer 4 ('local-only') is never replicated."
+    },
+    "localOnlyFence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "replicated",
+        "blockedPaths"
+      ],
+      "properties": {
+        "scope": {
+          "const": "local-only"
+        },
+        "replicated": {
+          "const": false
+        },
+        "blockedPaths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^/\\S+$"
+          }
+        }
+      }
+    },
+    "desiredCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release"
+      ],
+      "properties": {
+        "release": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "channel"
+          ],
+          "properties": {
+            "channel": {
+              "type": "string",
+              "enum": [
+                "stable",
+                "dev",
+                "pinned"
+              ]
+            },
+            "pinnedVersion": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            },
+            "rolloutPolicy": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/rolloutPolicy"
+            }
+          },
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "pinned"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pinnedVersion"
+            ],
+            "properties": {
+              "pinnedVersion": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "webAccessTemplate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "publicOriginPattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^https?://\\S+$"
+            }
+          }
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "providers": {
+              "type": "object",
+              "maxProperties": 64,
+              "propertyNames": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/safePropertyName"
+              },
+              "additionalProperties": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+              }
+            }
+          }
+        },
+        "executionDefaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chatExecution": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+            },
+            "chatCreation": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+            },
+            "approvalReview": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+            }
+          }
+        },
+        "marketplaceSources": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "desiredRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/runtimeId"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "targetVersion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "installStrategy": {
+          "type": "string",
+          "enum": [
+            "managed",
+            "detect-only"
+          ]
+        },
+        "selector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeSelector"
+        },
+        "runtimeConfig": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+        },
+        "rolloutPolicy": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/rolloutPolicy"
+        }
+      }
+    },
+    "desiredPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pluginId",
+        "source",
+        "targetVersion",
+        "enabled"
+      ],
+      "properties": {
+        "pluginId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "marketplace",
+                "npm",
+                "git"
+              ]
+            },
+            "ref": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            },
+            "sourceId": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "targetVersion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "selector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeSelector"
+        },
+        "rendererConfig": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+        },
+        "serviceConfigs": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/safePropertyName"
+          },
+          "additionalProperties": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+          }
+        }
+      }
+    },
+    "credentialTier": {
+      "type": "string",
+      "enum": [
+        "zero-secret-proxy",
+        "e2e-encrypted-sync",
+        "local-only"
+      ]
+    },
+    "wrappedPeerSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch",
+        "alg",
+        "ephemeralPubKey",
+        "nonce",
+        "ciphertext"
+      ],
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "alg": {
+          "const": "x25519-xchacha20poly1305"
+        },
+        "ephemeralPubKey": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        },
+        "ciphertext": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 65536,
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        }
+      }
+    },
+    "desiredModelService": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "displayName",
+        "baseUrl",
+        "protocols",
+        "enabled",
+        "credentialPolicy"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "kind": {
+          "const": "model-service"
+        },
+        "displayName": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "baseUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^https?://\\S+$"
+        },
+        "protocols": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "anthropic-messages",
+              "openai-responses",
+              "openai-completions",
+              "google-generative-ai"
+            ]
+          }
+        },
+        "runtimeProtocols": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "agy": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            },
+            "dsh": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "models": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/safePropertyName"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "responseModelAliases": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/safePropertyName"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "appliesTo": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+          }
+        },
+        "runtimeOptions": {
+          "oneOf": [
+            {
+              "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 3600000
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "credentialPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tier",
+            "originNodeId"
+          ],
+          "properties": {
+            "tier": {
+              "$ref": "#/$defs/credentialTier"
+            },
+            "originNodeId": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+            },
+            "allowedGroups": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/groupName"
+              }
+            },
+            "allowedNodeIds": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+              }
+            },
+            "wrappedSecrets": {
+              "type": "object",
+              "maxProperties": 256,
+              "propertyNames": {
+                "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/wrappedPeerSecret"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "tier": {
+                    "const": "local-only"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "wrappedSecrets": false
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "tier": {
+                    "const": "zero-secret-proxy"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "wrappedSecrets": false
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "patchOp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "set",
+            "delete"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1024,
+          "pattern": "^/([^~]|~[01])+$"
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "delete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": false
+            }
+          }
+        }
+      ]
+    },
+    "desiredStatePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "patchId",
+        "meshId",
+        "scope",
+        "domain",
+        "hlc",
+        "versionVector",
+        "ops",
+        "signer",
+        "signature"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "patchId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/sha256Hex"
+        },
+        "meshId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/meshId"
+        },
+        "scope": {
+          "$ref": "#/$defs/configScope"
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "core",
+            "runtimes",
+            "plugins",
+            "modelServices",
+            "accounts",
+            "membership"
+          ]
+        },
+        "hlc": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/hlc"
+        },
+        "versionVector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/versionVector"
+        },
+        "ops": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/patchOp"
+          }
+        },
+        "signer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "principalId",
+            "role"
+          ],
+          "properties": {
+            "nodeId": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+            },
+            "principalId": {
+              "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+            },
+            "role": {
+              "const": "admin"
+            }
+          }
+        },
+        "signature": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/ed25519Signature"
+        }
+      }
+    }
+  }
+}

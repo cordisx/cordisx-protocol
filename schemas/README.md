@@ -1,5 +1,7 @@
 # Schemas
 
+- CordisX Mesh v1: [common](mesh-common.v1.schema.json), [membership](mesh-membership.v1.schema.json), [desired state](mesh-desired-state.v1.schema.json), and [Phase 1 RPC](mesh-rpc.v1.schema.json); see [CordisX Mesh v1](../.agents/docs/mesh/v1.md).
+
 - [Message envelope v1](message-envelope.v1.schema.json): untrusted display-only `@cordisx/message/2 ` header schema with prototype-key rejection and bounded fields; see [Message envelope v1](../.agents/docs/message-envelope-v1.md).
 
 - Unified Control Plane v1: [common](control-plane-common.v1.schema.json),

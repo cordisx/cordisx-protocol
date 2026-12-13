@@ -1,0 +1,297 @@
+{
+  "signingPayloads": [
+    {
+      "name": "heartbeat-post",
+      "input": {
+        "method": "POST",
+        "pathAndQuery": "/mesh/v1/gossip/heartbeat",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hlc": "1765632000000:0001:node_0123456789abcdef01234567",
+        "nonce": "nonce_abc12345"
+      },
+      "expected": "POST\n/mesh/v1/gossip/heartbeat\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n1765632000000:0001:node_0123456789abcdef01234567\nnonce_abc12345"
+    },
+    {
+      "name": "task-events-get-with-query",
+      "input": {
+        "method": "GET",
+        "pathAndQuery": "/mesh/v1/tasks/events?providerId=codex&sessionId=sess_1",
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hlc": "1765632000500:0000:node_fedcba9876543210fedcba98",
+        "nonce": "n-0123456789abcdef"
+      },
+      "expected": "GET\n/mesh/v1/tasks/events?providerId=codex&sessionId=sess_1\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n1765632000500:0000:node_fedcba9876543210fedcba98\nn-0123456789abcdef"
+    }
+  ],
+  "hlcOrdering": [
+    "1765631999999:9999:node_ffffffffffffffffffffffff",
+    "1765632000000:0000:node_000000000000000000000000",
+    "1765632000000:0000:node_0123456789abcdef01234567",
+    "1765632000000:0001:node_000000000000000000000000",
+    "1765632000001:0000:node_000000000000000000000000"
+  ],
+  "selectorCases": [
+    {
+      "name": "agy-desktop-matches-mac",
+      "node": {
+        "groups": ["mac-local", "dev"],
+        "capabilities": {
+          "os": "darwin",
+          "arch": "arm64",
+          "hasDesktopUi": true,
+          "installedRuntimes": [],
+          "supportedTransports": ["https", "tailscale"]
+        }
+      },
+      "selector": {
+        "os": ["darwin"],
+        "requiresDesktopUi": true
+      },
+      "expected": true
+    },
+    {
+      "name": "agy-desktop-skips-headless-linux",
+      "node": {
+        "groups": ["prod-bot"],
+        "capabilities": {
+          "os": "linux",
+          "arch": "x64",
+          "hasDesktopUi": false,
+          "installedRuntimes": [],
+          "supportedTransports": ["https", "ssh-tunnel"]
+        }
+      },
+      "selector": {
+        "os": ["darwin"],
+        "requiresDesktopUi": true
+      },
+      "expected": false
+    },
+    {
+      "name": "multi-group-matches-any-group",
+      "node": {
+        "groups": ["dev", "gpu-worker"],
+        "capabilities": {
+          "os": "linux",
+          "arch": "x64",
+          "hasDesktopUi": false,
+          "installedRuntimes": [],
+          "supportedTransports": ["tailscale"]
+        }
+      },
+      "selector": {
+        "groups": ["prod-bot", "gpu-worker"]
+      },
+      "expected": true
+    },
+    {
+      "name": "omitted-selector-matches-all",
+      "node": {
+        "groups": [],
+        "capabilities": {
+          "os": "win32",
+          "arch": "x64",
+          "hasDesktopUi": true,
+          "installedRuntimes": [],
+          "supportedTransports": ["https"]
+        }
+      },
+      "selector": null,
+      "expected": true
+    }
+  ],
+  "validDocuments": {
+    "nodeDescriptor": {
+      "schemaVersion": "mesh/v1",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "nodeId": "node_0123456789abcdef01234567",
+      "displayName": "mac-local",
+      "publicKey": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "cordisxVersion": "1.1.0",
+      "groups": ["mac-local", "dev"],
+      "tags": { "owner": "alice" },
+      "capabilities": {
+        "os": "darwin",
+        "arch": "arm64",
+        "hasDesktopUi": true,
+        "installedRuntimes": [
+          { "runtime": "codex", "version": "0.42.0", "available": true },
+          { "runtime": "claude-code", "version": "1.0.12", "available": true }
+        ],
+        "supportedTransports": ["https", "lan-http", "tailscale"]
+      },
+      "endpoints": [
+        { "transport": "tailscale", "url": "https://mac-local.ts.net:3742", "priority": 10 },
+        { "transport": "lan-http", "url": "http://192.168.1.42:3742", "priority": 20 }
+      ],
+      "activeSessionCount": 2,
+      "health": "healthy",
+      "observedStateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lastSeenHlc": "1765632000000:0001:node_0123456789abcdef01234567"
+    },
+    "invitePayload": {
+      "schemaVersion": "mesh/v1",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "inviterNodeId": "node_0123456789abcdef01234567",
+      "inviterPublicKey": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "inviterEndpoints": [
+        { "transport": "https", "url": "https://mac-local.ts.net:3742", "priority": 10 }
+      ],
+      "nonce": "invite_nonce_123456",
+      "exp": 1765632600000,
+      "defaultGroups": ["dev"],
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "peerMembershipPatch": {
+      "schemaVersion": "mesh/v1",
+      "patchId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "action": "admit",
+      "node": {
+        "schemaVersion": "mesh/v1",
+        "meshId": "mesh_7f3a9c12e4b0",
+        "nodeId": "node_fedcba9876543210fedcba98",
+        "displayName": "dev-linux-01",
+        "publicKey": "ed25519:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+        "cordisxVersion": "1.1.0",
+        "groups": ["dev"],
+        "tags": {},
+        "capabilities": {
+          "os": "linux",
+          "arch": "x64",
+          "hasDesktopUi": false,
+          "installedRuntimes": [
+            { "runtime": "codex", "version": "0.42.0", "available": true }
+          ],
+          "supportedTransports": ["https", "ssh-tunnel"]
+        },
+        "endpoints": [
+          { "transport": "ssh-tunnel", "url": "ssh://dev@10.0.0.5:22#cordisx-mesh", "priority": 10 }
+        ],
+        "activeSessionCount": 0,
+        "health": "healthy",
+        "observedStateHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "lastSeenHlc": "1765632001000:0000:node_fedcba9876543210fedcba98"
+      },
+      "inviteNonce": "invite_nonce_123456",
+      "hlc": "1765632001000:0001:node_0123456789abcdef01234567",
+      "signerNodeId": "node_0123456789abcdef01234567",
+      "signerPrincipalId": "owner",
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "peerRevocationRecord": {
+      "schemaVersion": "mesh/v1",
+      "revocationId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "revokedNodeId": "node_fedcba9876543210fedcba98",
+      "revokedPublicKey": "ed25519:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+      "reason": "Laptop decommissioned",
+      "hlc": "1765632010000:0001:node_0123456789abcdef01234567",
+      "revokedAtMs": 1765632010000,
+      "signerNodeId": "node_0123456789abcdef01234567",
+      "signerPrincipalId": "owner",
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "desiredCore": {
+      "release": {
+        "channel": "pinned",
+        "pinnedVersion": "1.1.0",
+        "rolloutPolicy": {
+          "stages": [
+            { "group": "dev", "minBakeMs": 300000 },
+            { "group": "prod-bot", "minBakeMs": 900000 }
+          ],
+          "haltOnFailure": true
+        }
+      },
+      "webAccessTemplate": {
+        "enabled": true,
+        "publicOriginPattern": "https://{nodeName}.mesh.example.com"
+      },
+      "skills": ["cordisx", "lark-doc"]
+    },
+    "desiredRuntime": {
+      "id": "agy",
+      "enabled": true,
+      "targetVersion": "managed-latest",
+      "installStrategy": "managed",
+      "selector": {
+        "os": ["darwin"],
+        "requiresDesktopUi": true
+      }
+    },
+    "desiredPlugin": {
+      "pluginId": "@cordisx/plugin-conversations",
+      "source": {
+        "kind": "marketplace",
+        "ref": "@cordisx/plugin-conversations",
+        "sourceId": "official"
+      },
+      "targetVersion": "^1.0.2",
+      "enabled": true,
+      "rendererConfig": { "theme": "system" },
+      "serviceConfigs": {
+        "conversations": { "maxHistory": 200 }
+      }
+    },
+    "desiredModelService": {
+      "id": "anthropic-prod",
+      "kind": "model-service",
+      "displayName": "Anthropic Prod",
+      "baseUrl": "https://api.anthropic.com",
+      "protocols": ["anthropic-messages"],
+      "enabled": true,
+      "credentialPolicy": {
+        "tier": "e2e-encrypted-sync",
+        "originNodeId": "node_0123456789abcdef01234567",
+        "allowedGroups": ["prod-bot"],
+        "wrappedSecrets": {
+          "node_fedcba9876543210fedcba98": {
+            "epoch": 1,
+            "alg": "x25519-xchacha20poly1305",
+            "ephemeralPubKey": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+            "nonce": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+            "ciphertext": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+          }
+        }
+      }
+    },
+    "desiredStatePatch": {
+      "schemaVersion": "mesh/v1",
+      "patchId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "scope": "group:dev",
+      "domain": "plugins",
+      "hlc": "1765632005000:0002:node_0123456789abcdef01234567",
+      "versionVector": {
+        "node_0123456789abcdef01234567": 5
+      },
+      "ops": [
+        { "op": "set", "path": "/plugins/conversations/rendererConfig/theme", "value": "dark" },
+        { "op": "delete", "path": "/plugins/legacy-demo" }
+      ],
+      "signer": {
+        "nodeId": "node_0123456789abcdef01234567",
+        "principalId": "owner",
+        "role": "admin"
+      },
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "reconcileFailureEvent": {
+      "schemaVersion": "mesh/v1",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "nodeId": "node_fedcba9876543210fedcba98",
+      "component": {
+        "domain": "core",
+        "id": "cordisx-host"
+      },
+      "targetVersion": "1.2.0",
+      "previousVersion": "1.1.0",
+      "rolledBack": true,
+      "reason": "Health probe /api/health timed out after 30000ms",
+      "diagnosticCode": "health-probe-timeout",
+      "hlc": "1765632020000:0001:node_fedcba9876543210fedcba98",
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  }
+}
