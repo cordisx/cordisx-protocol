@@ -276,6 +276,8 @@
     "plugin-package.v17.d.ts",
     "plugin-manifest.v17.test.ts",
     "message-envelope.v1.d.ts",
-    "message-envelope.v1.test.ts"
+    "message-envelope.v1.test.ts",
+    "mesh.v1.d.ts",
+    "mesh.v1.test.ts"
   ]
 }

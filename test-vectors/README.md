@@ -1,5 +1,7 @@
 # Test Vectors
 
+- [Mesh v1](mesh.v1.json) covers canonical Ed25519 request signing payloads, HLC ordering, `MeshNodeSelector` evaluation, and valid `mesh/v1` node, membership, desired-state, and reconcile-failure documents.
+
 - [Message envelope v1](message-envelope.v1.json) covers `@cordisx/message/2 ` envelope kinds, exact-length context fencing, `@cordisx/message/1 ` delegation, plain fallback, and fail-closed rejection vectors.
 
 - [Turn files](platform-turn-files.v1.json) and [history activity](platform-history-activity.v1.json) illustrate bounded input and optional task-history metadata.

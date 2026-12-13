@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cordisx/cordisx-protocol/main/schemas/mesh-rpc.v1.schema.json",
+  "title": "CordisX Mesh Phase 1 Peer RPC v1",
+  "description": "Phase 1 peer-to-peer HTTP/WS RPC and local status envelopes for @cordisx/protocol/mesh/v1.",
+  "$defs": {
+    "pairJoinRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "invite",
+        "joiner",
+        "proofOfPossession"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "invite": {
+          "$ref": "mesh-membership.v1.schema.json#/$defs/invitePayload"
+        },
+        "joiner": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+        },
+        "proofOfPossession": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/ed25519Signature"
+        }
+      }
+    },
+    "pairJoinResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "meshId",
+        "membershipPatch",
+        "peers",
+        "revocations"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "meshId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/meshId"
+        },
+        "membershipPatch": {
+          "$ref": "mesh-membership.v1.schema.json#/$defs/peerMembershipPatch"
+        },
+        "peers": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+          }
+        },
+        "revocations": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "mesh-membership.v1.schema.json#/$defs/peerRevocationRecord"
+          }
+        }
+      }
+    },
+    "heartbeatRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "sender",
+        "versionVector",
+        "stateMerkleRoot"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "sender": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+        },
+        "versionVector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/versionVector"
+        },
+        "stateMerkleRoot": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/sha256Hex"
+        },
+        "membershipPatches": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "mesh-membership.v1.schema.json#/$defs/peerMembershipPatch"
+          }
+        },
+        "revocations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "mesh-membership.v1.schema.json#/$defs/peerRevocationRecord"
+          }
+        },
+        "reconcileFailures": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/reconcileFailureEvent"
+          }
+        }
+      }
+    },
+    "heartbeatResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "responder",
+        "versionVector",
+        "stateMerkleRoot"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "responder": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+        },
+        "versionVector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/versionVector"
+        },
+        "stateMerkleRoot": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/sha256Hex"
+        },
+        "knownPeers": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+          }
+        },
+        "revocations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "mesh-membership.v1.schema.json#/$defs/peerRevocationRecord"
+          }
+        }
+      }
+    },
+    "taskListRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "assertion"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "assertion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/principalAssertion"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "cursor": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      }
+    },
+    "taskSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId",
+        "remoteSessionId",
+        "hostId",
+        "updatedAt"
+      ],
+      "properties": {
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "remoteSessionId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "hostId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "runtimeId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/runtimeId"
+        },
+        "modelId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "cwd": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "running",
+            "completed",
+            "failed",
+            "unavailable"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "taskListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "nodeId",
+        "sessions"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "nodeId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+        },
+        "sessions": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/taskSummary"
+          }
+        },
+        "nextCursor": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "taskReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "assertion",
+        "providerId",
+        "remoteSessionId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "assertion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/principalAssertion"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "remoteSessionId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "includeEvents": {
+          "type": "boolean"
+        }
+      }
+    },
+    "taskReadResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "nodeId",
+        "session"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "nodeId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+        },
+        "session": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+        }
+      }
+    },
+    "taskCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "assertion",
+        "providerId",
+        "prompt"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "assertion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/principalAssertion"
+        },
+        "operationId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "modelId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+        }
+      }
+    },
+    "taskCreateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "nodeId",
+        "providerId",
+        "remoteSessionId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "nodeId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "remoteSessionId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "turnId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "taskTurnRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "assertion",
+        "providerId",
+        "remoteSessionId",
+        "action"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "assertion": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/principalAssertion"
+        },
+        "operationId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "remoteSessionId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "send",
+            "steer",
+            "interrupt"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/safeRecord"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "send",
+                  "steer"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prompt"
+            ],
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "taskTurnResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "nodeId",
+        "providerId",
+        "remoteSessionId",
+        "action"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "nodeId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+        },
+        "providerId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "remoteSessionId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "send",
+            "steer",
+            "interrupt"
+          ]
+        },
+        "turnId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "statusResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ok",
+        "meshId",
+        "self",
+        "peers",
+        "revokedNodeIds",
+        "versionVector"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "mesh/v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "meshId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/meshId"
+        },
+        "self": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+        },
+        "peers": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nodeDescriptor"
+          }
+        },
+        "revokedNodeIds": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "mesh-common.v1.schema.json#/$defs/nodeId"
+          }
+        },
+        "versionVector": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/versionVector"
+        }
+      }
+    }
+  }
+}
