@@ -2,6 +2,22 @@ export const MESH_PROTOCOL_CONTRACT = 'cordisx.mesh/v1'
 export const MESH_SCHEMA_VERSION = 'mesh/v1'
 export const MESH_REPLAY_WINDOW_MS = 60_000
 export const MESH_PRINCIPAL_ASSERTION_TTL_MS = 60_000
+export const MESH_DEFAULT_MAX_DELEGATED_HOPS = 4
+
+export const MESH_CONTROL_DIRECTIONS = Object.freeze([
+  'mutual',
+  'manage-outbound',
+  'managed-inbound',
+  'observe-only',
+])
+
+export const MESH_EXPORT_SCOPE_CATEGORIES = Object.freeze([
+  'sessions',
+  'workspaces',
+  'config',
+  'plugins',
+  'models',
+])
 
 export const MESH_HTTP_HEADERS = Object.freeze({
   node: 'X-CordisX-Mesh-Node',
@@ -45,6 +61,7 @@ const SIGNATURE_RE = /^(ed25519:)?[A-Za-z0-9+/=_-]{40,248}$/
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/
 const NONCE_RE = /^[A-Za-z0-9._~+/-]{8,128}$/
 const GROUP_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
+const ZONE_ID_RE = /^zone:[a-z0-9][a-z0-9._-]{0,63}$/
 const HLC_RE = /^([0-9]{13}):([0-9]{4}):(node_[0-9a-f]{24})$/
 const PATH_AND_QUERY_RE = /^\/[^\r\n]*$/
 const JSON_POINTER_RE = /^\/([^~]|~[01])+$/
@@ -57,6 +74,8 @@ const RUNTIME_IDS = new Set(['codex', 'claude-code', 'agy', 'dsh', 'aiden', 'cli
 const TRANSPORTS = new Set(['https', 'lan-http', 'tailscale', 'ssh-tunnel'])
 const HEALTH_VALUES = new Set(['healthy', 'degraded', 'draining', 'reconciling', 'offline'])
 const PATCH_DOMAINS = new Set(['core', 'runtimes', 'plugins', 'modelServices', 'accounts', 'membership'])
+const CONTROL_DIRECTIONS = new Set(MESH_CONTROL_DIRECTIONS)
+const EXPORT_SCOPE_CATEGORIES = new Set(MESH_EXPORT_SCOPE_CATEGORIES)
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -219,6 +238,22 @@ export function validateMeshPrincipalAssertion(value, options = {}) {
   }
   if (options.expectedMeshId !== undefined && value.meshId !== options.expectedMeshId) {
     return { ok: false, reason: 'mesh-mismatch' }
+  }
+  if (value.zoneId !== undefined && !isValidMeshZoneId(value.zoneId)) {
+    return { ok: false, reason: 'invalid-zone-id' }
+  }
+  if (options.expectedZoneId !== undefined && value.zoneId !== options.expectedZoneId) {
+    return { ok: false, reason: 'zone-mismatch' }
+  }
+  if (value.delegatedRoute !== undefined) {
+    const routeZoneId = value.zoneId ?? options.expectedZoneId
+    if (!isValidMeshZoneId(routeZoneId)) {
+      return { ok: false, reason: 'missing-zone-for-delegated-route' }
+    }
+    const routeCheck = validateMeshDelegatedRoute(value.delegatedRoute, routeZoneId)
+    if (!routeCheck.ok) {
+      return routeCheck
+    }
   }
 
   const { principalKind, role, accountId, guestScope } = value
@@ -392,6 +427,10 @@ export function isValidMeshNodeDescriptor(value) {
   if (!HEALTH_VALUES.has(value.health)) return false
   if (typeof value.observedStateHash !== 'string' || !SHA256_HEX_RE.test(value.observedStateHash)) return false
   if (!isValidMeshHlc(value.lastSeenHlc)) return false
+  if (value.zoneId !== undefined && !isValidMeshZoneId(value.zoneId)) return false
+  if (value.zoneIds !== undefined && (!Array.isArray(value.zoneIds) || !value.zoneIds.every(isValidMeshZoneId))) {
+    return false
+  }
   return true
 }
 
@@ -424,5 +463,116 @@ export function isValidMeshDesiredStatePatch(value) {
     return false
   }
   if (typeof value.signature !== 'string' || !SIGNATURE_RE.test(value.signature)) return false
+  if (value.zoneId !== undefined && !isValidMeshZoneId(value.zoneId)) return false
   return true
+}
+
+export function isValidMeshZoneId(value) {
+  return typeof value === 'string' && ZONE_ID_RE.test(value)
+}
+
+export function isValidMeshPeerLinkPolicy(value) {
+  if (!isRecord(value) || hasForbiddenKeys(value)) return false
+  if (!isValidMeshZoneId(value.zoneId)) return false
+  if (typeof value.controlDirection !== 'string' || !CONTROL_DIRECTIONS.has(value.controlDirection)) return false
+  if (!Array.isArray(value.exportScopes) || !value.exportScopes.every(isNonEmptyString)) return false
+  if (typeof value.relayMembership !== 'boolean') return false
+  if (value.exportCategories !== undefined) {
+    if (
+      !Array.isArray(value.exportCategories)
+      || !value.exportCategories.every(cat => typeof cat === 'string' && EXPORT_SCOPE_CATEGORIES.has(cat))
+    ) {
+      return false
+    }
+  }
+  if (value.maxDelegatedHops !== undefined) {
+    if (!isNonNegInt(value.maxDelegatedHops) || value.maxDelegatedHops > 16) return false
+  }
+  return true
+}
+
+export function canMeshEdgeRelayMembership(sourceZoneId, targetLinkPolicy, targetPeerZoneId) {
+  if (!isValidMeshZoneId(sourceZoneId) || !isValidMeshZoneId(targetPeerZoneId)) return false
+  if (!isValidMeshPeerLinkPolicy(targetLinkPolicy)) return false
+  if (targetLinkPolicy.relayMembership !== true) return false
+  if (sourceZoneId !== targetLinkPolicy.zoneId) return false
+  if (targetLinkPolicy.zoneId !== targetPeerZoneId) return false
+  return true
+}
+
+export function canMeshEdgeExportScope(itemZones, edgeLinkPolicy) {
+  if (!isValidMeshPeerLinkPolicy(edgeLinkPolicy)) return false
+  if (edgeLinkPolicy.exportScopes.length === 0) return false
+  if (!Array.isArray(itemZones) || itemZones.length === 0) return false
+
+  let hasOwningZone = false
+  for (const tag of itemZones) {
+    if (!isNonEmptyString(tag)) return false
+    if (tag.startsWith('zone:')) {
+      if (!isValidMeshZoneId(tag) || tag !== edgeLinkPolicy.zoneId) return false
+      hasOwningZone = true
+    }
+  }
+  if (!hasOwningZone) return false
+
+  const allowed = new Set(
+    edgeLinkPolicy.exportScopes.filter(scope => !scope.startsWith('zone:') || scope === edgeLinkPolicy.zoneId),
+  )
+  return itemZones.some(tag => allowed.has(tag))
+}
+
+export function canMeshEdgeControl(direction, action) {
+  if (typeof direction !== 'string' || !CONTROL_DIRECTIONS.has(direction)) return false
+  switch (action) {
+    case 'outbound.observe':
+    case 'inbound.observe':
+      return true
+    case 'outbound.manage':
+      return direction === 'mutual' || direction === 'manage-outbound'
+    case 'inbound.manage':
+      return direction === 'mutual' || direction === 'managed-inbound'
+    default:
+      return false
+  }
+}
+
+export function validateMeshDelegatedRoute(hops, zoneId, maxHops = MESH_DEFAULT_MAX_DELEGATED_HOPS) {
+  if (!isValidMeshZoneId(zoneId)) {
+    return { ok: false, reason: 'invalid-zone-id' }
+  }
+  if (!Number.isSafeInteger(maxHops) || maxHops < 1 || maxHops > 16) {
+    return { ok: false, reason: 'invalid-max-hops' }
+  }
+  if (!Array.isArray(hops) || hops.length === 0) {
+    return { ok: false, reason: 'empty-route' }
+  }
+  if (hops.length > maxHops) {
+    return { ok: false, reason: 'max-hops-exceeded' }
+  }
+  const seenNodeIds = new Set()
+  for (const hop of hops) {
+    if (!isRecord(hop) || hasForbiddenKeys(hop)) {
+      return { ok: false, reason: 'invalid-hop' }
+    }
+    if (!isValidMeshNodeId(hop.nodeId)) {
+      return { ok: false, reason: 'invalid-hop-node-id' }
+    }
+    if (!isValidMeshZoneId(hop.zoneId)) {
+      return { ok: false, reason: 'invalid-hop-zone-id' }
+    }
+    if (hop.zoneId !== zoneId) {
+      return { ok: false, reason: 'cross-zone-hop' }
+    }
+    if (!isNonNegInt(hop.forwardedAtMs)) {
+      return { ok: false, reason: 'invalid-hop-timestamp' }
+    }
+    if (typeof hop.signature !== 'string' || !SIGNATURE_RE.test(hop.signature)) {
+      return { ok: false, reason: 'invalid-hop-signature' }
+    }
+    if (seenNodeIds.has(hop.nodeId)) {
+      return { ok: false, reason: 'route-loop' }
+    }
+    seenNodeIds.add(hop.nodeId)
+  }
+  return { ok: true }
 }

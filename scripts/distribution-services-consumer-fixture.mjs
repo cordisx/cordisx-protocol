@@ -89,13 +89,18 @@ if (envelopeParsed.version === 2) {
   envelopeParsed.header satisfies MessageEnvelopeHeaderV1
   redactEnvelopeContext(envelopeParsed.context) satisfies string
 }
-import { buildMeshRequestSigningPayload, compareMeshHlc, formatMeshHlc, formatMeshProviderId, matchesMeshNodeSelector, MESH_SCHEMA_VERSION, type MeshNodeDescriptor, type MeshPrincipalAssertion } from '@cordisx/protocol/mesh/v1'
+import { buildMeshRequestSigningPayload, canMeshEdgeControl, canMeshEdgeExportScope, canMeshEdgeRelayMembership, compareMeshHlc, formatMeshHlc, formatMeshProviderId, matchesMeshNodeSelector, MESH_SCHEMA_VERSION, validateMeshDelegatedRoute, type MeshNodeDescriptor, type MeshPeerLinkPolicy, type MeshPrincipalAssertion } from '@cordisx/protocol/mesh/v1'
 const meshHlc = formatMeshHlc({ wallMs: 1765632000000, logical: 1, nodeId: 'node_0123456789abcdef01234567' })
 compareMeshHlc(meshHlc, meshHlc) satisfies -1 | 0 | 1
 buildMeshRequestSigningPayload({ method: 'POST', pathAndQuery: '/mesh/v1/gossip/heartbeat', bodySha256: 'a'.repeat(64), hlc: meshHlc, nonce: 'nonce_12345678' }) satisfies string
 formatMeshProviderId('node_0123456789abcdef01234567', 'codex') satisfies \`mesh:\${string}:\${string}\`
 declare const meshNode: MeshNodeDescriptor
 declare const meshPrincipal: MeshPrincipalAssertion
+declare const meshLinkPolicy: MeshPeerLinkPolicy
 matchesMeshNodeSelector(meshNode, { os: ['darwin'], requiresDesktopUi: true }) satisfies boolean
+canMeshEdgeRelayMembership('zone:work', meshLinkPolicy, 'zone:personal') satisfies boolean
+canMeshEdgeExportScope(['zone:personal'], meshLinkPolicy) satisfies boolean
+canMeshEdgeControl('manage-outbound', 'inbound.manage') satisfies boolean
+validateMeshDelegatedRoute([], 'zone:work').ok satisfies boolean
 void [MESH_SCHEMA_VERSION, meshPrincipal]
 `
