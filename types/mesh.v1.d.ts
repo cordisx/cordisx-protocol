@@ -2,6 +2,44 @@ export declare const MESH_PROTOCOL_CONTRACT: 'cordisx.mesh/v1'
 export declare const MESH_SCHEMA_VERSION: 'mesh/v1'
 export declare const MESH_REPLAY_WINDOW_MS: 60000
 export declare const MESH_PRINCIPAL_ASSERTION_TTL_MS: 60000
+export declare const MESH_DEFAULT_MAX_DELEGATED_HOPS: 4
+
+export type MeshZoneId = `zone:${string}`
+export type MeshControlDirection = 'mutual' | 'manage-outbound' | 'managed-inbound' | 'observe-only'
+export type MeshEdgeControlAction = 'outbound.observe' | 'outbound.manage' | 'inbound.observe' | 'inbound.manage'
+export type MeshExportScopeCategory = 'sessions' | 'workspaces' | 'config' | 'plugins' | 'models'
+
+export declare const MESH_CONTROL_DIRECTIONS: readonly MeshControlDirection[]
+export declare const MESH_EXPORT_SCOPE_CATEGORIES: readonly MeshExportScopeCategory[]
+
+export interface MeshPeerLinkPolicy {
+  readonly zoneId: MeshZoneId
+  readonly controlDirection: MeshControlDirection
+  readonly exportScopes: readonly string[]
+  readonly relayMembership: boolean
+  readonly exportCategories?: readonly MeshExportScopeCategory[]
+  readonly maxDelegatedHops?: number
+}
+
+export interface MeshZoneSummary {
+  readonly zoneId: MeshZoneId
+  readonly displayName?: string
+  readonly meshId: string
+  readonly peerCount: number
+  readonly activePeerCount: number
+  readonly versionVector: MeshVersionVector
+}
+
+export interface MeshDelegatedRouteHop {
+  readonly nodeId: string
+  readonly zoneId: MeshZoneId
+  readonly forwardedAtMs: number
+  readonly signature: string
+}
+
+export type MeshDelegatedRouteValidationResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: string }
 
 export declare const MESH_HTTP_HEADERS: Readonly<{
   node: 'X-CordisX-Mesh-Node'
@@ -53,6 +91,8 @@ export interface MeshNodeDescriptor {
   readonly health: MeshNodeHealth
   readonly observedStateHash: string
   readonly lastSeenHlc: string
+  readonly zoneId?: MeshZoneId
+  readonly zoneIds?: readonly MeshZoneId[]
 }
 
 export interface MeshInvitePayload {
@@ -65,6 +105,8 @@ export interface MeshInvitePayload {
   readonly exp: number
   readonly defaultGroups: readonly string[]
   readonly signature: string
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface PeerMembershipPatch {
@@ -78,6 +120,8 @@ export interface PeerMembershipPatch {
   readonly signerNodeId: string
   readonly signerPrincipalId: string
   readonly signature: string
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface PeerRevocationRecord {
@@ -92,6 +136,7 @@ export interface PeerRevocationRecord {
   readonly signerNodeId: string
   readonly signerPrincipalId: string
   readonly signature: string
+  readonly zoneId?: MeshZoneId
 }
 
 export type MeshPrincipalKind = 'owner' | 'member' | 'guest'
@@ -115,6 +160,8 @@ export interface MeshPrincipalAssertion {
   readonly issuedAtMs: number
   readonly expiresAtMs: number
   readonly originSignature: string
+  readonly zoneId?: MeshZoneId
+  readonly delegatedRoute?: readonly MeshDelegatedRouteHop[]
 }
 
 export interface MeshRequestSignaturePayload {
@@ -306,6 +353,7 @@ export interface MeshDesiredStatePatch {
     readonly role: 'admin'
   }
   readonly signature: string
+  readonly zoneId?: MeshZoneId
 }
 
 export interface MeshPairJoinRequest {
@@ -313,6 +361,8 @@ export interface MeshPairJoinRequest {
   readonly invite: MeshInvitePayload
   readonly joiner: MeshNodeDescriptor
   readonly proofOfPossession: string
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface MeshPairJoinResponse {
@@ -322,6 +372,8 @@ export interface MeshPairJoinResponse {
   readonly membershipPatch: PeerMembershipPatch
   readonly peers: readonly MeshNodeDescriptor[]
   readonly revocations: readonly PeerRevocationRecord[]
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface MeshHeartbeatRequest {
@@ -332,6 +384,8 @@ export interface MeshHeartbeatRequest {
   readonly membershipPatches?: readonly PeerMembershipPatch[]
   readonly revocations?: readonly PeerRevocationRecord[]
   readonly reconcileFailures?: readonly ReconcileFailureEvent[]
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface MeshHeartbeatResponse {
@@ -342,6 +396,8 @@ export interface MeshHeartbeatResponse {
   readonly stateMerkleRoot: string
   readonly knownPeers?: readonly MeshNodeDescriptor[]
   readonly revocations?: readonly PeerRevocationRecord[]
+  readonly zoneId?: MeshZoneId
+  readonly linkPolicy?: MeshPeerLinkPolicy
 }
 
 export interface MeshTaskSummary {
@@ -354,6 +410,8 @@ export interface MeshTaskSummary {
   readonly cwd?: string
   readonly status?: 'idle' | 'running' | 'completed' | 'failed' | 'unavailable'
   readonly updatedAt: string
+  readonly zoneId?: MeshZoneId
+  readonly exportScopes?: readonly string[]
 }
 
 export interface MeshTaskListRequest {
@@ -362,6 +420,8 @@ export interface MeshTaskListRequest {
   readonly providerId?: string
   readonly cursor?: string
   readonly limit?: number
+  readonly zoneId?: MeshZoneId
+  readonly delegatedRoute?: readonly MeshDelegatedRouteHop[]
 }
 
 export interface MeshTaskListResponse {
@@ -378,6 +438,8 @@ export interface MeshTaskReadRequest {
   readonly providerId: string
   readonly remoteSessionId: string
   readonly includeEvents?: boolean
+  readonly zoneId?: MeshZoneId
+  readonly delegatedRoute?: readonly MeshDelegatedRouteHop[]
 }
 
 export interface MeshTaskReadResponse {
@@ -396,6 +458,8 @@ export interface MeshTaskCreateRequest {
   readonly cwd?: string
   readonly prompt: string
   readonly options?: Readonly<Record<string, unknown>>
+  readonly zoneId?: MeshZoneId
+  readonly delegatedRoute?: readonly MeshDelegatedRouteHop[]
 }
 
 export interface MeshTaskCreateResponse {
@@ -418,6 +482,8 @@ export interface MeshTaskTurnRequest {
   readonly action: MeshTaskTurnAction
   readonly prompt?: string
   readonly options?: Readonly<Record<string, unknown>>
+  readonly zoneId?: MeshZoneId
+  readonly delegatedRoute?: readonly MeshDelegatedRouteHop[]
 }
 
 export interface MeshTaskTurnResponse {
@@ -438,6 +504,9 @@ export interface MeshStatusResponse {
   readonly peers: readonly MeshNodeDescriptor[]
   readonly revokedNodeIds: readonly string[]
   readonly versionVector: MeshVersionVector
+  readonly zoneId?: MeshZoneId
+  readonly zones?: readonly MeshZoneSummary[]
+  readonly peerLinkPolicies?: Readonly<Record<string, MeshPeerLinkPolicy>>
 }
 
 export type MeshRbacAction =
@@ -459,6 +528,7 @@ export interface MeshPrincipalValidationOptions {
   readonly maxTtlMs?: number
   readonly clockSkewMs?: number
   readonly expectedMeshId?: string
+  readonly expectedZoneId?: MeshZoneId
 }
 
 export type MeshPrincipalValidationResult =
@@ -503,3 +573,23 @@ export declare function formatMeshProviderId(nodeId: string, remoteProviderId: s
 export declare function parseMeshProviderId(providerId: unknown): ParsedMeshProviderId | null
 export declare function isValidMeshNodeDescriptor(value: unknown): value is MeshNodeDescriptor
 export declare function isValidMeshDesiredStatePatch(value: unknown): value is MeshDesiredStatePatch
+export declare function isValidMeshZoneId(value: unknown): value is MeshZoneId
+export declare function isValidMeshPeerLinkPolicy(value: unknown): value is MeshPeerLinkPolicy
+export declare function canMeshEdgeRelayMembership(
+  sourceZoneId: unknown,
+  targetLinkPolicy: unknown,
+  targetPeerZoneId: unknown,
+): boolean
+export declare function canMeshEdgeExportScope(
+  itemZones: unknown,
+  edgeLinkPolicy: unknown,
+): boolean
+export declare function canMeshEdgeControl(
+  direction: unknown,
+  action: unknown,
+): boolean
+export declare function validateMeshDelegatedRoute(
+  hops: unknown,
+  zoneId: unknown,
+  maxHops?: number,
+): MeshDelegatedRouteValidationResult

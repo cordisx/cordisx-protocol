@@ -292,6 +292,116 @@
       "diagnosticCode": "health-probe-timeout",
       "hlc": "1765632020000:0001:node_fedcba9876543210fedcba98",
       "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "peerLinkPolicy": {
+      "zoneId": "zone:personal",
+      "controlDirection": "manage-outbound",
+      "exportScopes": ["zone:personal"],
+      "relayMembership": false,
+      "exportCategories": ["sessions", "workspaces"],
+      "maxDelegatedHops": 0
+    },
+    "zoneSummary": {
+      "zoneId": "zone:work",
+      "displayName": "Work Fleet",
+      "meshId": "mesh_7f3a9c12e4b0",
+      "peerCount": 3,
+      "activePeerCount": 3,
+      "versionVector": {
+        "node_0123456789abcdef01234567": 5
+      }
+    },
+    "delegatedRouteHop": {
+      "nodeId": "node_fedcba9876543210fedcba98",
+      "zoneId": "zone:work",
+      "forwardedAtMs": 1765632015000,
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
     }
+  },
+  "zoneIsolationCases": {
+    "relayMembership": [
+      {
+        "name": "same-zone-relay-enabled",
+        "sourceZoneId": "zone:work",
+        "targetLinkPolicy": {
+          "zoneId": "zone:work",
+          "controlDirection": "mutual",
+          "exportScopes": ["zone:work"],
+          "relayMembership": true
+        },
+        "targetPeerZoneId": "zone:work",
+        "expected": true
+      },
+      {
+        "name": "same-zone-relay-disabled-wall",
+        "sourceZoneId": "zone:personal",
+        "targetLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "manage-outbound",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": false
+        },
+        "targetPeerZoneId": "zone:personal",
+        "expected": false
+      },
+      {
+        "name": "cross-zone-relay-forbidden-even-when-enabled",
+        "sourceZoneId": "zone:work",
+        "targetLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "mutual",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": true
+        },
+        "targetPeerZoneId": "zone:personal",
+        "expected": false
+      }
+    ],
+    "exportScopes": [
+      {
+        "name": "personal-item-exported-on-personal-edge",
+        "itemZones": ["zone:personal"],
+        "edgeLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "manage-outbound",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": false
+        },
+        "expected": true
+      },
+      {
+        "name": "work-item-blocked-on-personal-edge",
+        "itemZones": ["zone:work"],
+        "edgeLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "manage-outbound",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": false
+        },
+        "expected": false
+      },
+      {
+        "name": "dual-zone-item-blocked-by-cross-zone-fence",
+        "itemZones": ["zone:work", "zone:personal"],
+        "edgeLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "manage-outbound",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": false
+        },
+        "expected": false
+      },
+      {
+        "name": "untagged-item-fails-closed",
+        "itemZones": [],
+        "edgeLinkPolicy": {
+          "zoneId": "zone:personal",
+          "controlDirection": "manage-outbound",
+          "exportScopes": ["zone:personal"],
+          "relayMembership": false
+        },
+        "expected": false
+      }
+    ]
   }
 }

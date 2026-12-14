@@ -1,5 +1,7 @@
 import type {
+  MeshControlDirection,
   MeshCredentialTier,
+  MeshDelegatedRouteHop,
   MeshDesiredCore,
   MeshDesiredModelService,
   MeshDesiredPlugin,
@@ -16,6 +18,7 @@ import type {
   MeshNodeSelector,
   MeshPairJoinRequest,
   MeshPairJoinResponse,
+  MeshPeerLinkPolicy,
   MeshPrincipalAssertion,
   MeshRequestSignaturePayload,
   MeshRolloutPolicy,
@@ -25,6 +28,8 @@ import type {
   MeshTaskReadRequest,
   MeshTaskTurnRequest,
   MeshVersionVector,
+  MeshZoneId,
+  MeshZoneSummary,
   PeerMembershipPatch,
   PeerRevocationRecord,
   ReconcileFailureEvent,
@@ -32,6 +37,9 @@ import type {
 } from './mesh.v1.js'
 import {
   buildMeshRequestSigningPayload,
+  canMeshEdgeControl,
+  canMeshEdgeExportScope,
+  canMeshEdgeRelayMembership,
   canMeshPrincipalPerform,
   compareMeshHlc,
   formatMeshHlc,
@@ -41,8 +49,13 @@ import {
   isValidMeshDesiredStatePatch,
   isValidMeshHlc,
   isValidMeshNodeDescriptor,
+  isValidMeshPeerLinkPolicy,
+  isValidMeshZoneId,
   matchesMeshNodeSelector,
+  MESH_CONTROL_DIRECTIONS,
   MESH_CREDENTIAL_TIERS,
+  MESH_DEFAULT_MAX_DELEGATED_HOPS,
+  MESH_EXPORT_SCOPE_CATEGORIES,
   MESH_HTTP_HEADERS,
   MESH_LOCAL_ONLY_FENCE,
   MESH_PROTOCOL_CONTRACT,
@@ -51,6 +64,7 @@ import {
   parseMeshConfigScope,
   parseMeshHlc,
   parseMeshProviderId,
+  validateMeshDelegatedRoute,
   validateMeshPrincipalAssertion,
 } from './mesh.v1.js'
 
@@ -251,3 +265,52 @@ void invalidTier
 
 // @ts-expect-error descriptor fields are readonly
 descriptor.health = 'offline'
+
+MESH_DEFAULT_MAX_DELEGATED_HOPS satisfies 4
+MESH_CONTROL_DIRECTIONS satisfies readonly MeshControlDirection[]
+void MESH_EXPORT_SCOPE_CATEGORIES
+
+const workZone: MeshZoneId = 'zone:work'
+const personalZone: MeshZoneId = 'zone:personal'
+
+const personalLinkPolicy = {
+  zoneId: personalZone,
+  controlDirection: 'manage-outbound',
+  exportScopes: [personalZone],
+  relayMembership: false,
+  exportCategories: ['sessions', 'workspaces'],
+  maxDelegatedHops: 0,
+} satisfies MeshPeerLinkPolicy
+
+const workZoneSummary = {
+  zoneId: workZone,
+  displayName: 'Work',
+  meshId: descriptor.meshId,
+  peerCount: 3,
+  activePeerCount: 3,
+  versionVector,
+} satisfies MeshZoneSummary
+
+const delegatedHop = {
+  nodeId: descriptor.nodeId,
+  zoneId: workZone,
+  forwardedAtMs: 1765632005000,
+  signature: 'A'.repeat(64),
+} satisfies MeshDelegatedRouteHop
+
+isValidMeshZoneId(workZone) satisfies boolean
+isValidMeshPeerLinkPolicy(personalLinkPolicy) satisfies boolean
+canMeshEdgeRelayMembership(workZone, personalLinkPolicy, personalZone) satisfies boolean
+canMeshEdgeExportScope([personalZone], personalLinkPolicy) satisfies boolean
+canMeshEdgeControl('manage-outbound', 'inbound.manage') satisfies boolean
+validateMeshDelegatedRoute([delegatedHop], workZone, 2).ok satisfies boolean
+
+void [workZoneSummary]
+
+// @ts-expect-error invalid control direction rejected
+const invalidDirection: MeshControlDirection = 'unidirectional'
+void invalidDirection
+
+// @ts-expect-error zone id must carry zone: prefix
+const invalidZone: MeshZoneId = 'work'
+void invalidZone

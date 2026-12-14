@@ -57,6 +57,12 @@
         },
         "signature": {
           "$ref": "mesh-common.v1.schema.json#/$defs/ed25519Signature"
+        },
+        "zoneId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/zoneId"
+        },
+        "linkPolicy": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/peerLinkPolicy"
         }
       }
     },
@@ -108,6 +114,12 @@
         },
         "signature": {
           "$ref": "mesh-common.v1.schema.json#/$defs/ed25519Signature"
+        },
+        "zoneId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/zoneId"
+        },
+        "linkPolicy": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/peerLinkPolicy"
         }
       }
     },
@@ -164,6 +176,9 @@
         },
         "signature": {
           "$ref": "mesh-common.v1.schema.json#/$defs/ed25519Signature"
+        },
+        "zoneId": {
+          "$ref": "mesh-common.v1.schema.json#/$defs/zoneId"
         }
       }
     }

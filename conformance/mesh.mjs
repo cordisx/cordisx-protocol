@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises'
 import Ajv from 'ajv/dist/2020.js'
 import {
   buildMeshRequestSigningPayload,
+  canMeshEdgeControl,
+  canMeshEdgeExportScope,
+  canMeshEdgeRelayMembership,
   canMeshPrincipalPerform,
   compareMeshHlc,
   formatMeshHlc,
@@ -14,9 +17,14 @@ import {
   isValidMeshId,
   isValidMeshNodeDescriptor,
   isValidMeshNodeId,
+  isValidMeshPeerLinkPolicy,
   isValidMeshPublicKey,
+  isValidMeshZoneId,
   matchesMeshNodeSelector,
+  MESH_CONTROL_DIRECTIONS,
   MESH_CREDENTIAL_TIERS,
+  MESH_DEFAULT_MAX_DELEGATED_HOPS,
+  MESH_EXPORT_SCOPE_CATEGORIES,
   MESH_HTTP_HEADERS,
   MESH_LOCAL_ONLY_FENCE,
   MESH_PROTOCOL_CONTRACT,
@@ -25,6 +33,7 @@ import {
   parseMeshConfigScope,
   parseMeshHlc,
   parseMeshProviderId,
+  validateMeshDelegatedRoute,
   validateMeshPrincipalAssertion,
 } from '@cordisx/protocol/mesh/v1'
 
@@ -51,6 +60,9 @@ const vNodeDescriptor = getValidator(commonSchema, 'nodeDescriptor')
 const vPrincipalAssertion = getValidator(commonSchema, 'principalAssertion')
 const vRequestSig = getValidator(commonSchema, 'requestSignaturePayload')
 const vReconcileFailure = getValidator(commonSchema, 'reconcileFailureEvent')
+const vPeerLinkPolicy = getValidator(commonSchema, 'peerLinkPolicy')
+const vZoneSummary = getValidator(commonSchema, 'zoneSummary')
+const vDelegatedRouteHop = getValidator(commonSchema, 'delegatedRouteHop')
 const vInvite = getValidator(membershipSchema, 'invitePayload')
 const vMembershipPatch = getValidator(membershipSchema, 'peerMembershipPatch')
 const vRevocation = getValidator(membershipSchema, 'peerRevocationRecord')
@@ -420,6 +432,167 @@ assert.equal(
     peers: [docs.peerMembershipPatch.node],
     revokedNodeIds: [],
     versionVector: { [docs.nodeDescriptor.nodeId]: 5 },
+  }),
+  true,
+)
+
+// 10. Trust Zones, Directed Link Policy, Scoped Export & Delegated Subtree Routing
+assert.equal(MESH_DEFAULT_MAX_DELEGATED_HOPS, 4)
+assert.deepEqual([...MESH_CONTROL_DIRECTIONS], ['mutual', 'manage-outbound', 'managed-inbound', 'observe-only'])
+assert.deepEqual([...MESH_EXPORT_SCOPE_CATEGORIES], ['sessions', 'workspaces', 'config', 'plugins', 'models'])
+assert.equal(isValidMeshZoneId('zone:work'), true)
+assert.equal(isValidMeshZoneId('zone:personal'), true)
+assert.equal(isValidMeshZoneId('work'), false)
+assert.equal(isValidMeshZoneId('zone:UPPER'), false)
+
+assert.equal(vPeerLinkPolicy(docs.peerLinkPolicy), true, JSON.stringify(vPeerLinkPolicy.errors))
+assert.equal(isValidMeshPeerLinkPolicy(docs.peerLinkPolicy), true)
+assert.equal(vZoneSummary(docs.zoneSummary), true, JSON.stringify(vZoneSummary.errors))
+assert.equal(vDelegatedRouteHop(docs.delegatedRouteHop), true, JSON.stringify(vDelegatedRouteHop.errors))
+
+for (const tc of vectors.zoneIsolationCases.relayMembership) {
+  assert.equal(
+    canMeshEdgeRelayMembership(tc.sourceZoneId, tc.targetLinkPolicy, tc.targetPeerZoneId),
+    tc.expected,
+    tc.name,
+  )
+}
+
+for (const tc of vectors.zoneIsolationCases.exportScopes) {
+  assert.equal(canMeshEdgeExportScope(tc.itemZones, tc.edgeLinkPolicy), tc.expected, tc.name)
+}
+// Misconfigured exportScopes naming a foreign zone must still fail closed
+assert.equal(
+  canMeshEdgeExportScope(['zone:work'], {
+    zoneId: 'zone:personal',
+    controlDirection: 'manage-outbound',
+    exportScopes: ['zone:work', 'zone:personal'],
+    relayMembership: false,
+  }),
+  false,
+)
+// Sub-scope matching within owning zone
+assert.equal(
+  canMeshEdgeExportScope(['zone:personal', 'sessions:home'], {
+    zoneId: 'zone:personal',
+    controlDirection: 'manage-outbound',
+    exportScopes: ['sessions:home'],
+    relayMembership: false,
+  }),
+  true,
+)
+assert.equal(
+  canMeshEdgeExportScope(['zone:personal', 'sessions:private'], {
+    zoneId: 'zone:personal',
+    controlDirection: 'manage-outbound',
+    exportScopes: ['sessions:home'],
+    relayMembership: false,
+  }),
+  false,
+)
+
+// Directed control matrix
+assert.equal(canMeshEdgeControl('mutual', 'outbound.manage'), true)
+assert.equal(canMeshEdgeControl('mutual', 'inbound.manage'), true)
+assert.equal(canMeshEdgeControl('manage-outbound', 'outbound.manage'), true)
+assert.equal(canMeshEdgeControl('manage-outbound', 'outbound.observe'), true)
+assert.equal(canMeshEdgeControl('manage-outbound', 'inbound.observe'), true)
+assert.equal(canMeshEdgeControl('manage-outbound', 'inbound.manage'), false)
+assert.equal(canMeshEdgeControl('managed-inbound', 'outbound.observe'), true)
+assert.equal(canMeshEdgeControl('managed-inbound', 'outbound.manage'), false)
+assert.equal(canMeshEdgeControl('managed-inbound', 'inbound.manage'), true)
+assert.equal(canMeshEdgeControl('observe-only', 'outbound.observe'), true)
+assert.equal(canMeshEdgeControl('observe-only', 'inbound.observe'), true)
+assert.equal(canMeshEdgeControl('observe-only', 'outbound.manage'), false)
+assert.equal(canMeshEdgeControl('observe-only', 'inbound.manage'), false)
+assert.equal(canMeshEdgeControl('unknown', 'outbound.observe'), false)
+assert.equal(canMeshEdgeControl('mutual', 'unknown'), false)
+
+// Delegated subtree route validation (A -> B -> D within zone:work)
+const hopB = docs.delegatedRouteHop
+const hopD = {
+  nodeId: 'node_111111111111111111111111',
+  zoneId: 'zone:work',
+  forwardedAtMs: 1765632016000,
+  signature: 'B'.repeat(64),
+}
+const hopPersonal = {
+  nodeId: 'node_222222222222222222222222',
+  zoneId: 'zone:personal',
+  forwardedAtMs: 1765632016000,
+  signature: 'C'.repeat(64),
+}
+assert.deepEqual(validateMeshDelegatedRoute([hopB], 'zone:work'), { ok: true })
+assert.deepEqual(validateMeshDelegatedRoute([hopB, hopD], 'zone:work', 2), { ok: true })
+assert.equal(validateMeshDelegatedRoute([hopB, hopD], 'zone:work', 1).ok, false) // max-hops-exceeded
+assert.equal(validateMeshDelegatedRoute([hopB, hopB], 'zone:work').ok, false) // route-loop
+assert.equal(validateMeshDelegatedRoute([hopB, hopPersonal], 'zone:work').ok, false) // cross-zone-hop
+assert.equal(validateMeshDelegatedRoute([], 'zone:work').ok, false) // empty-route
+
+// Zone-extended backward-compatible envelopes
+assert.equal(
+  vNodeDescriptor({
+    ...docs.nodeDescriptor,
+    zoneId: 'zone:work',
+    zoneIds: ['zone:work', 'zone:personal'],
+  }),
+  true,
+)
+assert.equal(
+  isValidMeshNodeDescriptor({
+    ...docs.nodeDescriptor,
+    zoneId: 'zone:work',
+    zoneIds: ['zone:work', 'zone:personal'],
+  }),
+  true,
+)
+assert.equal(
+  vDesiredPatch({
+    ...docs.desiredStatePatch,
+    zoneId: 'zone:work',
+  }),
+  true,
+)
+assert.equal(
+  isValidMeshDesiredStatePatch({
+    ...docs.desiredStatePatch,
+    zoneId: 'zone:work',
+  }),
+  true,
+)
+const delegatedAssertion = {
+  ...ownerAssertion,
+  zoneId: 'zone:work',
+  delegatedRoute: [hopB],
+}
+assert.equal(vPrincipalAssertion(delegatedAssertion), true, JSON.stringify(vPrincipalAssertion.errors))
+assert.equal(validateMeshPrincipalAssertion(delegatedAssertion, { expectedZoneId: 'zone:work' }).ok, true)
+assert.equal(validateMeshPrincipalAssertion(delegatedAssertion, { expectedZoneId: 'zone:personal' }).ok, false)
+assert.equal(
+  vTaskCreateReq({
+    schemaVersion: 'mesh/v1',
+    assertion: delegatedAssertion,
+    providerId: 'codex',
+    prompt: 'Run work build via delegated manager B',
+    zoneId: 'zone:work',
+    delegatedRoute: [hopB],
+  }),
+  true,
+)
+assert.equal(
+  vStatusRes({
+    schemaVersion: 'mesh/v1',
+    ok: true,
+    meshId: docs.nodeDescriptor.meshId,
+    self: { ...docs.nodeDescriptor, zoneIds: ['zone:work', 'zone:personal'] },
+    peers: [docs.peerMembershipPatch.node],
+    revokedNodeIds: [],
+    versionVector: { [docs.nodeDescriptor.nodeId]: 5 },
+    zoneId: 'zone:work',
+    zones: [docs.zoneSummary],
+    peerLinkPolicies: {
+      [docs.peerMembershipPatch.node.nodeId]: docs.peerLinkPolicy,
+    },
   }),
   true,
 )
