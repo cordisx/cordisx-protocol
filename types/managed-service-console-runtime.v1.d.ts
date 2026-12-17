@@ -38,6 +38,7 @@ export interface ManagedServiceBrowserConsoleSourceV1 {
 export interface ManagedServiceBrowserConsoleRequestV1 {
   readonly binding: string
   readonly origin: `http://${string}` | `https://${string}`
+  readonly landingPath?: string
 }
 
 /** Private result consumed by the Host when constructing the single-use entry URL. */

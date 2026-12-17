@@ -74,6 +74,30 @@ for (
 
 const browserRequest = { binding: request.binding, origin: request.origin }
 assert.ok(checkBrowser('request', browserRequest))
+for (const landingPath of ['/', '/providers', '/providers/aiden', '/providers/aiden-fengzili.4188', '/pools']) {
+  assert.ok(checkBrowser('request', { ...browserRequest, landingPath }))
+}
+for (
+  const landingPath of [
+    '',
+    'providers',
+    '//other.invalid/providers',
+    '/providers/',
+    '/.',
+    '/..',
+    '/providers/..',
+    '/escape/../providers',
+    '/providers/a..b',
+    '/providers?x=1',
+    '/providers#hash',
+    'http://127.0.0.1/providers',
+    '/providers\\path',
+    '/providers\nnext',
+    '/' + 'a'.repeat(256),
+  ]
+) {
+  assert.ok(!checkBrowser('request', { ...browserRequest, landingPath }))
+}
 assert.ok(!checkBrowser('request', request))
 assert.ok(!check('request', browserRequest))
 assert.ok(!checkBrowser('request', { ...browserRequest, binding: 'A'.repeat(64) }))

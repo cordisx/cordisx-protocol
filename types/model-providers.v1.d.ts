@@ -16,12 +16,19 @@ export interface ModelProviderV1 {
   readonly defaultModelId?: string
 }
 
+export interface ModelProviderDetailRouteV1 {
+  readonly id: string
+  readonly params?: Readonly<Record<string, string | number | boolean | null>>
+}
+
 export interface ModelProviderPresentationV1 {
   readonly providerId: string
   readonly title: string
   readonly icon: BrandIconV1
   /** Optional presentation/equivalence metadata for already-published model IDs. */
   readonly models?: readonly ModelProviderModelV1[]
+  /** Optional same-owner manager.content route rendered inside the Model Services detail page. */
+  readonly detailRoute?: ModelProviderDetailRouteV1
 }
 
 /** A supplemental row, never a replacement renderer for an actual provider. */

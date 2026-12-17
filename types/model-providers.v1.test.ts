@@ -21,6 +21,13 @@ providers.present({
   title: 'Service',
   icon: 'host:key',
   models: [{ id: 'model', label: 'Model', aliases: ['portable'], group: 'service' }],
+  detailRoute: { id: 'provider-detail', params: { kind: 'service' } },
+}).dispose()
+providers.present({
+  providerId: 'aiden',
+  title: 'Aiden',
+  icon: 'host:key',
+  detailRoute: { id: 'manager' },
 }).dispose()
 providers.list().forEach(provider => provider.models.forEach(model => String(model.id)))
 // @ts-expect-error The renderer never supplies endpoints or secrets.
