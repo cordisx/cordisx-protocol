@@ -37,8 +37,13 @@ export interface ManagedServiceConsoleV1 {
   readonly contract: 'cordisx.managed-service-console/v1'
   readonly binding: ManagedServiceBindingV1
   readonly serviceGeneration: string
-  mount(target: HTMLElement, options?: { readonly signal?: AbortSignal }): Promise<ManagedServiceConsoleMountResultV1>
-  readBrowserEntry?(options?: { readonly signal?: AbortSignal }): Promise<ManagedServiceConsoleBrowserEntryResultV1>
+  mount(
+    target: HTMLElement,
+    options?: { readonly signal?: AbortSignal; readonly landingPath?: string },
+  ): Promise<ManagedServiceConsoleMountResultV1>
+  readBrowserEntry?(
+    options?: { readonly signal?: AbortSignal; readonly landingPath?: string },
+  ): Promise<ManagedServiceConsoleBrowserEntryResultV1>
 }
 
 export interface ManagedServiceWithConsoleV1 extends ManagedServiceWithWebEntryV1 {
